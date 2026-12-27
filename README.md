@@ -25,9 +25,9 @@ public/screenshots/          screenshots taken from fainux
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds the site on every push to `master` and publishes it with GitHub Pages (Settings > Pages > Source: GitHub Actions). It sets `NEXT_PUBLIC_BASE_PATH` from the Pages configuration, so the site works both at `https://<user>.github.io/fainux-docs/` and on a custom domain.
+The site is at [fainux.org](https://fainux.org), hosted on Vercel. `.github/workflows/vercel.yml` deploys it on every push to `master`; Vercel builds the static export (`out/`).
 
-To build for a sub-path locally:
+To build for a sub-path instead of a domain root:
 
 ```bash
 NEXT_PUBLIC_BASE_PATH=/fainux-docs pnpm build

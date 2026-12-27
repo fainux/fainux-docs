@@ -2,7 +2,7 @@ import { createMDX } from 'fumadocs-mdx/next';
 
 const withMDX = createMDX();
 
-// GitHub Pages serves the site under /<repo>/; the workflow sets this.
+// Empty on fainux.org; set it to build the site for a sub-path.
 const basePath = process.env.NEXT_PUBLIC_BASE_PATH || undefined;
 
 /** @type {import('next').NextConfig} */

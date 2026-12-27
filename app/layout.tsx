@@ -8,7 +8,7 @@ import './global.css';
 const sans = Inter({ subsets: ['latin'], variable: '--font-inter' });
 const mono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains' });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://hsluoyz.github.io/fainux-docs';
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://fainux.org';
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
