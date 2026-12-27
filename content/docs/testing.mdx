@@ -1,0 +1,26 @@
+---
+title: Compatibility tests
+description: Every test runs under fainux and on Windows, and the outputs must match.
+---
+
+fainux's measure of correctness is Windows itself. `tools/oracle.py` runs each program listed in `tests/tests.txt` twice, under fainux and natively, compares the two outputs character by character, and writes `out/oracle.json`.
+
+```bash
+python tools/oracle.py [--all] [-j N] [test ...]
+```
+
+- **Only what a change can touch runs.** A test that passed is skipped while the kernel, the program and every DLL and driver its last log shows loaded are unchanged. A change to user32 runs the tests that load user32; a change to the kernel runs all of them. `--all` runs every test.
+- **In parallel.** Six run at once, each in a QEMU of its own; the whole suite takes under a minute.
+- **No Internet needed.** The DNS server for `udptest` and the HTTPS servers for `tlstest` are local (`tools/testserver.py`, which the oracle starts). The TLS test's certificates come from a test root that can only sign names under `fainux.test`.
+
+The tests cover console output from MinGW, MSVC and Rust programs, C++ exceptions and threads, waits and locks, time zones, sockets, TLS handshakes and their errors, WASAPI, Direct3D 11 frames read back byte for byte, NTFS listings and checksums, .NET, 32-bit programs and Linux programs (whose native side runs in WSL).
+
+## Screenshots and recordings
+
+For GUI programs, `tools/shots.py` boots one program headless in WSL, types and clicks through the QEMU monitor, and saves screenshots:
+
+```bash
+python3 tools/shots.py out/np tests/bin/notepad.exe 4 type hello 1 shot
+```
+
+`bash tools/demo.sh --record out/demo.mp4` records a scripted tour of the desktop with sound.

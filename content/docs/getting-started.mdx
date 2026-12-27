@@ -1,0 +1,76 @@
+---
+title: Get started
+description: Boot fainux in QEMU, from the release image or from source.
+---
+
+There are two ways to run fainux. The **release** is small and can be given away; it has fainux's own programs only. The **demo** is built from source on your machine and adds Microsoft's files and third-party programs copied from your own Windows installation, for local use only.
+
+## The release image
+
+`bash tools/release.sh` makes `out/release/fainux-<version>-<commit>.zip`. It holds:
+
+- `fainux.img`, a FAT32 disk with the kernel, fainux's DLLs and the desktop's programs, built afresh with MinGW from `tests/src`;
+- `run-qemu.sh` (Linux, WSL, macOS) and `run-qemu.cmd` (QEMU for Windows) to boot it;
+- a README, the license and `THIRD-PARTY-NOTICES.txt`.
+
+Unzip it and run the script for your system. You need QEMU for x86-64 with the OVMF UEFI firmware.
+
+<Callout>
+  Before making the image, `tools/redistcheck.py` checks every file on it. The release stops if a file is a copy of one in `native/`, was linked by Microsoft's linker, is signed, names another company in its version resource, or is a font other than fainux's own.
+</Callout>
+
+The release has no Windows programs and none of Windows' fonts. gdi32 falls back to open fonts: Fira Sans for Segoe UI, Cascadia Code for Consolas, Material Icons at Segoe Fluent Icons' code points, and a subset of Noto Sans CJK SC linked to every text font for Chinese.
+
+## The full demo, from source
+
+### Requirements
+
+- QEMU for x86-64 and the OVMF firmware. On Ubuntu: `sudo apt install qemu-system-x86 ovmf`.
+- [Rust](https://rustup.rs/) with the extra targets:
+
+  ```bash
+  rustup target add x86_64-unknown-uefi x86_64-pc-windows-msvc i686-pc-windows-msvc
+  ```
+
+- MinGW-w64 (`x86_64-w64-mingw32-gcc`) for the test programs, and `musl-tools` and `gcc` in WSL for the Linux ones.
+
+### Build and boot
+
+```bash
+bash tools/demo.sh
+```
+
+The first run also builds the test programs. The scripts run from Git Bash and start QEMU through WSL 2; `demo.cmd` is a double-click shortcut for the same thing.
+
+`tools/fetch-native.sh`, which `demo.sh` runs when needed, copies Microsoft's files from your local Windows installation and downloads the open-source programs (Chocolate Doom, SumatraPDF, FFmpeg, QuakeSpasm, Mesa, Chromium, Godot, Blender, PowerShell and others), checking each against its SHA-256. None of them is in the repository.
+
+### Around the desktop
+
+A QEMU window opens and fainux boots straight into the desktop. Double-click the icons to start programs. The Windows key opens Start; Alt+Tab, snapping, Win+ shortcuts and Ctrl+Shift+Esc for Task Manager work as on Windows 11.
+
+The **Console** icon leads to a `C:\>` prompt. A few things to try there:
+
+| Command | What it shows |
+| --- | --- |
+| `hello`, `crt_hello a b`, `rust_hello_mt a b` | console programs built with MinGW, MSVC and Rust |
+| `drivers` | loaded drivers and their devices |
+| `tune` | Ode to Joy through `Beep()` and the unmodified `beep.sys` |
+| `workers` | four threads computing at once, each on a processor of its own |
+| `smpbench` | how system calls scale over the processors |
+| `notepad readme.txt` | Windows 11's own Notepad |
+| `cmd /c "dir /b \| findstr cmd"` | the unmodified `cmd.exe` and `findstr.exe`, with a pipe |
+| `shutdown` | power off |
+
+### Other ways to run it
+
+- `bash tools/demo.sh --script` types `tools/demo-script.txt` by itself.
+- `bash tools/demo.sh --record out/demo.mp4` runs the script headless and records a video with sound.
+- `bash tools/run.sh tests/bin/hello.exe` boots one program with its output on the serial port.
+
+## On a real PC
+
+`bash tools/mkusb.sh` puts the demo on a USB stick image, `out/usb.img`. Write it to a stick (Rufus in DD mode, or `dd`), turn Secure Boot off and boot from the stick.
+
+fainux then runs the stick, the keyboard and the mouse with Microsoft's own USB drivers. It picks the largest screen mode up to 1920×1200, writes its log to `\fainux\boot-log.txt` on the stick every three seconds, and leaves the PC's own disks alone.
+
+`bash tools/vmware.sh` boots the same image in VMware Workstation, where the kernel drives VMware's SVGA II display itself and follows the size of VMware's window.

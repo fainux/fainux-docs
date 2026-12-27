@@ -1,0 +1,38 @@
+---
+title: Kernel
+description: Boot, memory, processes, threads, waits and several processors.
+---
+
+## Boot and memory
+
+fainux is a UEFI application (`x86_64-unknown-uefi`, `no_std`). It takes the firmware's memory map, builds its own page tables and heap, and starts user mode. The boot files stay on the boot disk: the kernel drives the SATA (AHCI) port or the NVMe drive the firmware booted from and reads the FAT volume itself, so a file is read when a program uses it rather than copied into memory at boot.
+
+The kernel maps `KUSER_SHARED_DATA` at `0x7FFE0000`, as Windows does, and saves AVX state across thread switches with XSAVE.
+
+## Processes
+
+Each process has its own address space, with the kernel half shared, and its own handle table. The PE loader handles imports, relocations, forwarders, delay-loads by ordinal, static TLS, side-by-side assemblies named in a manifest, and a program's own folder before System32. Read-only pages of an image that several processes load are shared, and writable ones are copied on write: each Chromium renderer maps the 300 MB `chrome.dll` once.
+
+`CreateProcessW`, waiting on a process, `GetExitCodeProcess`, job objects and section objects (`CreateFileMapping`, `NtMapViewOfSection`) all work.
+
+## Threads and scheduling
+
+A process can have many threads, each with its own kernel stack, user stack and TEB. The local APIC timer interrupts user mode every 10 ms and switches threads, so a thread that computes without calling the kernel cannot hold the CPU.
+
+Waiting blocks. A thread that waits on objects, `Sleep`, `WaitOnAddress`, input, a process or I/O is taken off the CPU and woken by what it waits for or by its timeout. With nothing to run, the CPU halts. Events, mutexes (owned per thread, abandoned when the owner ends), semaphores, critical sections, SRW locks, condition variables, `InitOnce`, TLS and FLS, and user APCs all behave as on Windows.
+
+## Several processors
+
+The kernel starts every processor the firmware reports (INIT and two SIPIs, through a real-mode trampoline below 1 MiB). Each has its own GDT, TSS, APIC timer, idle thread and KPCR, which `GS` points at in kernel mode as on Windows, so drivers that read the current processor's block find it.
+
+The kernel is moving from one big lock to locks of its own: the scheduler, the heap, the handle tables, the physical frames and the address spaces have theirs. What needs only them runs without the big lock: preemption, `SwitchToThread`, `Sleep`, `WaitOnAddress`, `QueryPerformanceCounter`, event, mutex and semaphore operations, `VirtualAlloc` and `VirtualFree`, and demand-zero page faults.
+
+`tests/src/smpbench.c` measures it. On eight processors `QueryPerformanceCounter` and `SwitchToThread` go 7 times as fast as on one, and Quake's timedemo goes from 101 frames a second on one processor to 225 on four.
+
+## Time
+
+The real-time clock keeps local time, and the kernel turns it into UTC with the zone in the registry, standard or daylight by the zone's rules. `GetTimeZoneInformation` and `SystemTimeToTzSpecificLocalTime` match Windows, including the hours around daylight changes.
+
+## WoW64
+
+A 32-bit `.exe` runs in the CPU's compatibility mode in its own process, below 2 GB. The kernel loads PE32 images, gives the process a 32-bit TEB, PEB and loader data, and takes its system calls through `int 0x2e`, widening pointers and handles on the way in and narrowing them on the way out. The system DLLs are built a second time for x86 from the same Rust source.

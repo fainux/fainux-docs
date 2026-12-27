@@ -1,0 +1,14 @@
+---
+title: Linux programs
+description: Static x86-64 ELF programs beside the Windows ones, as on WSL 1.
+---
+
+The same kernel runs static x86-64 Linux ELF programs, unmodified, as WSL 1 does. A Linux process is an ordinary fainux process (address space, threads, scheduler, memory) whose system calls follow the Linux ABI.
+
+`kernel/src/linux.rs` loads the ELF file, fixed-address or static-pie, and builds the first stack as `execve` does: argv, the environment and the auxiliary vector with `AT_PHDR`, `AT_RANDOM` and the rest.
+
+The `syscall` instruction is the same for both worlds, so the entry checks a flag the scheduler sets for each processor from the thread it runs, and sends a Linux thread to `linux::dispatch`. The number is in `rax`, the arguments in `rdi, rsi, rdx, r10, r8, r9`, a negative errno comes back, and every register but `rax`, `rcx` and `r11` is kept, as glibc and musl expect.
+
+About 45 calls so far: `read`, `write` and `writev` on the standard descriptors, `mmap`, `munmap`, `brk`, `arch_prctl` for TLS, `clock_gettime`, `nanosleep`, `uname`, `getrandom`, `prlimit64` and the start-up calls of glibc and musl. `tests/linux/hello.c` built with musl, musl static-pie and glibc prints the same as on Linux.
+
+Still to come: files, `fork` and `execve`, signals, threads (`clone`, `futex`) and dynamic linking.

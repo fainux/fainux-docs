@@ -1,0 +1,27 @@
+---
+title: Clean room and license
+description: What fainux is built from, what it never uses, and how it is licensed.
+---
+
+## Clean-room development
+
+fainux is written clean-room. It is built from:
+
+- public documentation;
+- the published SDK and WDK headers;
+- Microsoft's public symbols;
+- black-box comparison with a local Windows, through the [oracle](/docs/testing).
+
+It never uses leaked Windows source or decompiler output of Windows binaries. Code from GPL and LGPL projects such as ReactOS and Wine is not read or copied. The record of what each part was built from is kept in a separate repository.
+
+## License
+
+fainux is licensed under the Apache License 2.0. The DejaVu fonts used by the kernel console keep their own license.
+
+Crates built in keep theirs: gdi32 parses TrueType with [ttf-parser](https://github.com/harfbuzz/ttf-parser), and Schannel is built on rustls, rustls-rustcrypto and webpki-roots (Apache-2.0 or MIT; the root certificates under CDLA-Permissive-2.0). The release lists them all in `THIRD-PARTY-NOTICES.txt`, generated from `cargo metadata`.
+
+## What is not redistributed
+
+Microsoft's files (Notepad, cmd, the USB drivers, the fonts in `C:\Windows\Fonts` and others) and third-party programs are never in the repository or the release. `tools/fetch-native.sh` copies them from your own Windows installation, or downloads open-source programs from their official sources, for local use only.
+
+Windows is a trademark of Microsoft Corporation. fainux is not affiliated with or endorsed by Microsoft.

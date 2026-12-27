@@ -1,0 +1,30 @@
+---
+title: Not there yet
+description: Known gaps, from the kernel to the user-mode libraries.
+---
+
+fainux is an early probe. These are the gaps it knows about.
+
+## Kernel
+
+- Part of the kernel still runs under one big lock; the scheduler, heap, handle tables, frames and address spaces already have locks of their own.
+- NTFS is read-only. Files compressed with WOF (CompactOS), EFS-encrypted files, BitLocker volumes and alternate data streams are not read.
+- An NVMe drive behind Intel VMD (RST "RAID" mode) is not seen.
+- A daylight-saving change while fainux runs is not followed: the bias is fixed at boot.
+- Ctrl+C does not reach running console programs.
+
+## User mode
+
+- COM beyond in-process servers.
+- The Font and Print common dialogs (they are cancelled).
+- DXGI's flip model, which needs the compositor; programs fall back to blt.
+- WinINet.
+- TLS: revocation checks, a TLS server, client certificates, Kerberos, NTLM and Negotiate.
+
+## Linux programs
+
+Files, `fork` and `execve`, signals, threads (`clone`, `futex`) and dynamic linking.
+
+## Real hardware
+
+The release image does not run on real PCs: their keyboards and mice need Microsoft's USB drivers, which the release cannot carry. The full demo on a USB stick does run on PCs, and leaves the PC's own disks alone.

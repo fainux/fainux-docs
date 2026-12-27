@@ -1,0 +1,26 @@
+---
+title: Graphics
+description: The window manager, the desktop shell, OpenGL and Direct3D.
+---
+
+## The window manager
+
+`kernel/src/wm.rs` is a very small win32k. It composites the window surfaces of every process, draws the pointer, sends the keyboard to the foreground process and the mouse to the window under it. Windows have rounded corners and shadows, and programs can choose the corners with `DwmSetWindowAttribute`.
+
+Scaling works as Windows' does for programs that are not DPI-aware: at 150%, a 1920×1080 screen is a 1280×720 desktop, and `fb.rs` stretches it as it composes.
+
+## The desktop
+
+The shell, `tests/src/explorer.c`, is an ordinary Win32 program using Windows' class names (`Progman`, `Shell_TrayWnd`), laid out like Windows 11: wallpaper and icons, a centered taskbar with Start, search, pinned and running programs, jump lists, the tray, the notification center and quick settings.
+
+Alt+Tab shows live pictures of every window. Dragging a title bar to an edge snaps the window, and snap layouts open from the maximize button. Task Manager, Settings and File Explorer are fainux's own programs, laid out like Windows 11's.
+
+## OpenGL
+
+There is no GPU driver for OpenGL. As on Windows, gdi32's `ChoosePixelFormat`, `SetPixelFormat` and `SwapBuffers` hand over to the program's own `opengl32.dll`. With Mesa's build beside it, llvmpipe compiles each shader to x86 code at run time and presents frames through `StretchDIBits`. Quake, Blender and Godot's fallback all run this way.
+
+## Direct3D 11
+
+Microsoft's own `d3d11.dll`, `dxgi.dll`, `dxcore.dll` and the WARP rasterizer run unmodified. Below them, `win32u` answers as the graphics kernel does for the Microsoft Basic Render Driver: one adapter, devices, contexts, allocations, monitored fences and paging queues, taken from traces of the real one. A spinning cube draws at about 85 frames a second, and the frame read back is the same, to the byte, as on Windows.
+
+ANGLE runs on top of it, so WebGL in Chromium and the Godot editor work. The Windows App SDK's compositor draws WinUI 3 through it into fainux's `dcomp.dll`.

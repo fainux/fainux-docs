@@ -1,0 +1,27 @@
+---
+title: Introduction
+description: What fainux is, and how far it has come.
+---
+
+fainux is an x64 kernel written in Rust that aims to be **binary-compatible with Windows NT**. It boots on UEFI and runs unmodified Windows programs (`.exe`) and unmodified Windows kernel drivers (`.sys`).
+
+It is not built on Linux or Wine. The kernel, the system call layer and the user-mode system DLLs are all written from scratch, so real Windows drivers can be loaded the way Windows loads them.
+
+<Callout title="Status" type="warn">
+  An early feasibility probe, started on 15 December 2026. It is not an OS you can use yet.
+</Callout>
+
+## What it can do today
+
+- **Programs.** A PE loader with imports, relocations and forwarders, and NT system calls behind `ntdll.dll`. Console programs built with MinGW, with MSVC (static or dynamic CRT, Microsoft's own `ucrtbase.dll` and `msvcp140.dll`) and with Rust `std` print exactly what they print on Windows. Large GUI applications such as Chromium, Visual Studio Code, LibreOffice, Blender and the Godot editor run too.
+- **Processes and threads.** Separate address spaces, handle tables, preemptive scheduling on every processor, and the full set of Win32 waits and locks.
+- **Drivers.** An I/O manager, Plug and Play, Storport, NDIS and a small dxgkrnl laid out like Windows', so Microsoft's own USB, NVMe and network drivers and Red Hat's virtio drivers load unmodified.
+- **A desktop.** A shell laid out like Windows 11's, with Start, the taskbar, Alt+Tab, snapping, File Explorer, Task Manager and Settings.
+- **32-bit and Linux programs.** 32-bit `.exe` files run through WoW64, and static x86-64 Linux ELF programs run beside them, as on WSL 1.
+
+<Cards>
+  <Card title="Get started" href="/docs/getting-started" description="Boot the release image in QEMU, or build the full demo." />
+  <Card title="What runs" href="/docs/programs" description="Programs and drivers that run unmodified." />
+  <Card title="Architecture" href="/docs/architecture" description="How the kernel, the DLLs and the driver hosts fit together." />
+  <Card title="Clean room" href="/docs/clean-room" description="What fainux is built from, and what it never uses." />
+</Cards>

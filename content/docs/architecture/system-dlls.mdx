@@ -1,0 +1,25 @@
+---
+title: System DLLs
+description: The user-mode half of Windows, rewritten in Rust.
+---
+
+fainux's system DLLs are Rust `cdylib`s loaded at fixed bases. They export what Windows' DLLs export, by name and, where programs need it, by Windows' ordinals. Each carries a version resource (company fainux) and reports Windows 10's file version, which some programs check.
+
+| DLL | What it does |
+| --- | --- |
+| `ntdll` | NT system call stubs, the loader, the heap (which keeps freed large blocks for reuse), x64 SEH and unwinding, `__C_specific_handler`, dynamic function tables, dynamic TLS. |
+| `kernel32` | Forwards to ntdll as Windows layers them. Files, processes, threads, waits, the registry (`Reg*`), NLS with ICU, INI files, timer queues, ConPTY, in-process COM activation, `BSTR` and `VARIANT`, the `WinHttpRequest` object. |
+| `user32`, `win32u` | Windows, messages (per-thread queues, cross-thread `SendMessage`), dialogs from templates, menus, controls (edit, list box, combo box, scroll bar, rich edit), the clipboard, Raw Input, pointer messages. |
+| `gdi32` | DCs, DIB sections at every depth, regions, paths, TrueType fonts through ttf-parser with anti-aliased outlines, and the hand-off to an application's own `opengl32.dll`. |
+| `comctl32` | Tree view, list view, header, tab, toolbar, rebar, status bar, trackbar, tooltips, image lists, task dialogs. |
+| `comdlg32` | The Open and Save As dialogs laid out like Windows 11's, through COM (`IFileDialog`) or `GetOpenFileName`; Find and Replace. |
+| `shell32` | Shell items and folders, item ID lists, icons, known folders, `.lnk` files through `ShellLink`, `ShellExecute`, the About box. |
+| `gdiplus` | The flat API: graphics, paths, brushes, pens, transforms, images, text. |
+| `dwrite` | DirectWrite for Skia: the system font collection, faces, glyph runs and font fallback. |
+| `dcomp` | DirectComposition surfaces for the Windows App SDK's compositor. |
+| `ws2_32` | Winsock over socket handles the kernel keeps, including `WSAAsyncSelect` and overlapped I/O. |
+| `sspicli` | SSPI with Schannel as its one package: TLS 1.2 and 1.3 on rustls. |
+| `winmm` | `waveOut`, `PlaySound`, and WASAPI with one render endpoint. |
+| `ninput` | The Interaction Context API that XAML's gesture recognizers use. |
+
+Microsoft's own runtime DLLs, such as `ucrtbase.dll`, `vcruntime140.dll`, `msvcp140.dll`, `d3d11.dll` and `coreclr.dll`, run unmodified on top of these.

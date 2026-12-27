@@ -1,0 +1,73 @@
+---
+title: What runs
+description: Programs and drivers that run on fainux unmodified.
+---
+
+Everything on this page is the official build, copied from a Windows installation or downloaded and checked against its SHA-256. None of it is patched for fainux. Each entry says what had to be built for it, which is a good map of how much of Windows fainux has grown.
+
+<Callout>
+  Microsoft's files and third-party programs are not part of the repository or the release: `tools/fetch-native.sh` fetches them for local use only.
+</Callout>
+
+## From Windows 11
+
+| Program | Notes |
+| --- | --- |
+| **Notepad** | Menus, word wrap, the status bar, the Open and Save As dialogs, Find and Replace, Help > About. Needs x64 SEH, `.mui` resources, comctl32, comdlg32 and COM in-process servers. |
+| **cmd.exe** and **findstr** | In a console window drawn by fainux's own `conhost.exe`; history, Tab completion, child programs, redirection and pipes. |
+| **Registry Editor** | Browses and edits the kernel's single registry; changes are kept on D:. |
+| **Character Map** | Every TrueType font in `C:\Windows\Fonts`, with gdi32 drawing anti-aliased outlines. |
+| **tar** | Creates, lists and extracts `.tar`, `.tgz` and `.zip` with Microsoft's libarchive. |
+| **curl** | HTTP and HTTPS, through fainux's own Schannel in Rust. |
+| **winver** | Through shell32's `ShellAboutW`, with fainux's banner. |
+| **32-bit tools** | Notepad, cmd, Registry Editor, Character Map and winver from `SysWOW64`, through WoW64. |
+
+## Large applications
+
+| Program | Notes |
+| --- | --- |
+| **Chromium** (ungoogled-chromium) | Several processes talking over Mojo: browser, renderers, network and storage services. Needed section objects, named pipes, job objects, shared image pages and a new `dwrite.dll` for Skia. Plays H.264 video with sound through WASAPI. |
+| **Visual Studio Code** | Electron, with the integrated terminal running `cmd.exe` in a pseudo console (ConPTY). |
+| **LibreOffice** Writer, Calc and Impress | Typing, formulas, charts, templates, and saving `.odt` through fainux's file dialogs. |
+| **Blender 5.3** | OpenGL 4.6 through Mesa's llvmpipe; Cycles path-traces in the viewport on every processor. |
+| **Godot 4.8 editor** and its demos | ANGLE on Direct3D 11 with WARP, the editor starting the game as a second process over TCP. |
+| **Notepad++** | Scintilla, tabs, toolbars, rebars, the Find dialog. |
+
+## Games and media
+
+| Program | Notes |
+| --- | --- |
+| **QuakeSpasm** (LibreQuake data) | OpenGL with no GPU: 101 frames a second on one processor, 225 on four. |
+| **Chocolate Doom** (Freedoom data) | SDL2 with sound effects and OPL music through WASAPI; mouse capture with `ClipCursor`. |
+| **ffplay** | The first minute of Big Buck Bunny with sound, kept in step with the audio clock. |
+| **SumatraPDF** | MuPDF rendering on a new gdiplus written in Rust. |
+| **NetSurf** | Its own HTML engine, with libcurl and OpenSSL over fainux's sockets. |
+
+## Runtimes and UI stacks
+
+| Program | Notes |
+| --- | --- |
+| **PowerShell 7** and **Windows Forms** on .NET 8 | Microsoft's own CoreCLR, JIT and GC; hardware exceptions delivered to user mode. |
+| **Python 3.10**, IDLE and turtle | Tk 8.6, with IDLE's two processes talking over 127.0.0.1. |
+| **WinUI 3** | The Windows App SDK's own compositor, drawing with Direct3D 11 on WARP into fainux's DirectComposition. |
+| **Direct3D 11** | Microsoft's `d3d11.dll`, `dxgi.dll` and WARP, unmodified; the frame read back is the same, to the byte, as on Windows. |
+
+## Tools and installers
+
+| Program | Notes |
+| --- | --- |
+| **Process Explorer** | Loads its own kernel driver, `PROCEXP152.SYS`, and lists processes, DLLs and handles. |
+| **Process Monitor** | Its minifilter driver records file, registry, process and thread activity. |
+| **PuTTY** and **WinSCP** | SSH and SFTP to a server in WSL. |
+| **NSIS** and **Inno Setup** installers | Notepad++ and WinSCP install, register, create shortcuts and uninstall cleanly. |
+
+## Drivers
+
+| Driver | Notes |
+| --- | --- |
+| `USBXHCI.SYS`, `USBHUB3.SYS`, HID, `USBSTOR.SYS` | Microsoft's USB stack on KMDF, with hot-plug, keyboards, mice and sticks. |
+| `stornvme.sys` | Microsoft's NVMe miniport on fainux's Storport; NTFS volumes read-only. |
+| `vmxnet3.sys` | VMware's network card through fainux's NDIS. |
+| `viogpudo.sys` | Red Hat's WDDM display-only driver, through fainux's dxgkrnl. |
+| `viostor.sys` | Red Hat's Storport miniport for virtio disks; a FAT32 D: drive. |
+| `null.sys`, `beep.sys` | The first drivers fainux loaded. |

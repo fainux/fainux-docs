@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import "fumadocs-ui/css/neutral.css";
+@import "fumadocs-ui/css/preset.css";
+
+/* The blue of the lotus on fainux's desktop. */
+:root {
+  --color-fd-primary: oklch(0.52 0.19 262);
+  --color-fd-primary-foreground: oklch(0.99 0 0);
+  --color-fd-ring: oklch(0.52 0.19 262);
+}
+
+.dark {
+  --color-fd-primary: oklch(0.72 0.14 252);
+  --color-fd-primary-foreground: oklch(0.18 0.03 262);
+  --color-fd-ring: oklch(0.72 0.14 252);
+}
+
+@theme inline {
+  --font-sans:
+    var(--font-inter), ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "Cascadia Code", Consolas, monospace;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+.hero-glow {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, oklch(0.75 0.12 250 / 0.28), transparent 70%),
+    radial-gradient(40rem 24rem at 0% 0%, oklch(0.8 0.08 220 / 0.18), transparent 70%);
+}
+
+.dark .hero-glow {
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, oklch(0.45 0.15 260 / 0.35), transparent 70%),
+    radial-gradient(40rem 24rem at 0% 0%, oklch(0.4 0.1 220 / 0.25), transparent 70%);
+}
+
+.lotus-text {
+  background: linear-gradient(100deg, oklch(0.62 0.16 245), oklch(0.45 0.21 265));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .lotus-text {
+  background: linear-gradient(100deg, oklch(0.82 0.1 235), oklch(0.66 0.17 262));
+  -webkit-background-clip: text;
+  background-clip: text;
+}

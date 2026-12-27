@@ -1,0 +1,33 @@
+---
+title: Drivers
+description: The I/O manager, Plug and Play, and the port drivers that host unmodified .sys files.
+---
+
+A Windows driver expects a particular kernel around it. fainux implements the `ntoskrnl.exe` exports drivers import, and lays out its I/O manager, Plug and Play manager and port drivers like Windows', so drivers load as they are.
+
+## The I/O manager
+
+IRPs, device objects, pending I/O, StartIo queues, cancel-safe queues, IRQL and spin locks, MDLs, DPCs, work items, timers and events. User programs reach drivers through `CreateFile` and `DeviceIoControl`. Process Explorer, for example, writes out its own driver, loads it with `NtLoadDriver` and opens `\\.\Global\PROCEXP152`.
+
+## Plug and Play
+
+`kernel/src/pnp.rs` builds the device tree as Windows does. It asks each bus driver for its children (`IRP_MN_QUERY_DEVICE_RELATIONS`), reads their IDs, picks the driver an INF would, calls its `AddDevice` and sends `IRP_MN_START_DEVICE`. A child that is no longer reported gets surprise removal and removal.
+
+That is enough for Microsoft's USB stack on KMDF (`Wdf01000.sys`): `USBXHCI.SYS` on `Ucx01000.sys`, `USBHUB3.SYS`, HID with `kbdhid` and `mouhid`, and mass storage through `USBSTOR.SYS`, `disk.sys` and `Classpnp.sys`. A USB keyboard types as soon as it is plugged in, and a stick shows up in File Explorer and goes away when pulled out.
+
+## Storport
+
+`kernel/src/storport.rs` plays Windows' `storport.sys`. It takes a miniport's `HW_INITIALIZATION_DATA`, finds its PCI adapter, hands it its resources, and sends it SCSI commands in `STORAGE_REQUEST_BLOCK`s. Two miniports run on it unmodified:
+
+- Red Hat's `viostor.sys` for virtio disks, with a FAT32 D: drive that reads and writes;
+- Microsoft's `stornvme.sys` on every NVMe controller, which asks more of the port driver: resource filters, NUMA topology, DMA memory, interlocked lists.
+
+On top of them, `fat.rs` mounts FAT32 volumes and `ntfs.rs` reads NTFS volumes: MFT records, `$ATTRIBUTE_LIST`, index B+ trees, sparse and LZNT1-compressed files, junctions and symbolic links. NTFS is read-only for now.
+
+## NDIS
+
+`kernel/src/ndis.rs` is a small `ndis.sys`: the 46 NDIS calls Microsoft's `vmxnet3.sys` makes, from registering the miniport to NET_BUFFER_LISTs, scatter/gather DMA and status indications. In VMware, curl downloads over HTTPS at 19 MB/s through it.
+
+## dxgkrnl
+
+`kernel/src/dxgk.rs` is enough of the graphics kernel for a WDDM display-only driver. Red Hat's `viogpudo.sys` finds it through `\Device\DxgKrnl`, gets its PCI resources, the `DXGKRNL_INTERFACE` callbacks, and the VidPN, topology and mode-set interfaces, and takes the desktop over from the firmware's framebuffer. Changing the resolution commits through the VidPN, and the pointer is the hardware cursor plane.
