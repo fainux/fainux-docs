@@ -1,36 +1,43 @@
 // The home page's words.
 
 export const site = {
-  tagline: 'a Windows-compatible kernel written in Rust',
+  tagline: 'a Windows- and Linux-compatible kernel written in Rust',
   description:
-    'fainux is an x64 kernel written from scratch in Rust that runs unmodified Windows programs and unmodified Windows kernel drivers. Not Linux, not Wine.',
+    'fainux is an x64 kernel written from scratch in Rust that runs unmodified Windows programs, unmodified Windows kernel drivers and unmodified Linux programs, side by side. Built on neither Linux nor Wine.',
   badge: 'Early feasibility probe · started December 2026',
-  heroTitle: ['Windows programs and drivers,', 'on a kernel written from scratch.'],
+  heroTitle: ['Windows and Linux programs,', 'on one kernel written from scratch.'],
   heroBody:
-    'fainux is an x64 kernel in Rust that aims to be binary-compatible with Windows NT. It boots on UEFI and runs unmodified .exe programs and unmodified .sys drivers. The kernel, the system calls and the user-mode system DLLs are all its own: it is not built on Linux or Wine.',
+    'fainux is an x64 kernel in Rust that aims to be binary-compatible with both Windows NT and Linux. It boots on UEFI and runs unmodified .exe programs, unmodified .sys drivers and unmodified Linux ELF programs, side by side. The kernel, both system call layers and the user-mode system DLLs are all its own: it is not built on the Linux kernel or Wine.',
   getStarted: 'Get started',
   whatRuns: 'What runs',
   source: 'Source',
   desktopAlt: 'The fainux desktop, booted from the release image',
   stats: [
-    { value: 'Unmodified', label: '.exe and .sys files from Windows and third parties' },
-    { value: 'Rust', label: 'kernel, NT system calls and the system DLLs' },
-    { value: 'x64 · x86 · ELF', label: '64-bit, 32-bit (WoW64) and static Linux programs' },
+    { value: 'Unmodified', label: '.exe, .sys and ELF files from Windows, Linux and third parties' },
+    { value: 'Rust', label: 'kernel, NT and Linux system calls, and the system DLLs' },
+    {
+      value: 'x64 · x86 · ELF',
+      label: '64-bit and 32-bit (WoW64) Windows programs, static and dynamic Linux programs',
+    },
     { value: 'SMP', label: 'threads on every processor, preempted by the APIC timer' },
   ],
-  pillarsTitle: 'Three ideas behind it',
+  pillarsTitle: 'Four ideas behind it',
   pillars: [
     {
       title: 'Binary-compatible with NT',
       body: 'A PE loader, NT system calls behind ntdll.dll, and kernel32, user32, gdi32 and friends rewritten in Rust. Programs built with MSVC, MinGW or Rust print exactly what they print on Windows.',
     },
     {
+      title: 'Linux programs beside them',
+      body: 'The same kernel speaks the Linux x86-64 ABI, as WSL 1 does: ELF programs, glibc’s and musl’s ld.so, fork with copy-on-write, execve, signals, threads and futexes. Busybox’s shell runs pipelines and scripts as on Linux.',
+    },
+    {
       title: 'Real Windows drivers',
       body: 'An I/O manager, Plug and Play, Storport, NDIS and a small dxgkrnl laid out like Windows’, so Microsoft’s own USB, NVMe and network drivers and Red Hat’s virtio drivers load unmodified.',
     },
     {
-      title: 'Checked against Windows',
-      body: 'An oracle runs every test under fainux and natively and compares the output character by character. Written clean-room: from public documentation, SDK and WDK headers and black-box comparison.',
+      title: 'Checked against Windows and Linux',
+      body: 'An oracle runs every test under fainux and natively (Linux programs in WSL) and compares the output character by character. Written clean-room: from public documentation, SDK and WDK headers and black-box comparison.',
     },
   ],
   appsTitle: 'What runs, unmodified',
@@ -39,6 +46,10 @@ export const site = {
     {
       title: 'From Windows 11',
       items: ['Notepad', 'cmd.exe', 'Registry Editor', 'Character Map', 'tar', 'curl', 'winver'],
+    },
+    {
+      title: 'From Linux',
+      items: ['busybox sh', 'awk · sed · find', 'tar · gzip', 'glibc · musl', 'libstdc++', 'dlopen plug-ins'],
     },
     {
       title: 'Big applications',
@@ -81,5 +92,5 @@ export const site = {
   ctaBody: 'The release is a small zip with a disk image and scripts for QEMU on Linux, WSL, macOS and Windows.',
   ctaButton: 'Try it',
   footer:
-    'fainux is licensed under the Apache License 2.0. Windows is a trademark of Microsoft; fainux is not affiliated with Microsoft.',
+    'fainux is licensed under the Apache License 2.0. Windows is a trademark of Microsoft; Linux is a registered trademark of Linus Torvalds. fainux is not affiliated with Microsoft or the Linux Foundation.',
 };

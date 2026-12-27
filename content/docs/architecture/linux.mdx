@@ -1,14 +1,38 @@
 ---
 title: Linux programs
-description: Static x86-64 ELF programs beside the Windows ones, as on WSL 1.
+description: x86-64 ELF programs beside the Windows ones, through the Linux ABI, as on WSL 1.
 ---
 
-The same kernel runs static x86-64 Linux ELF programs, unmodified, as WSL 1 does. A Linux process is an ordinary fainux process (address space, threads, scheduler, memory) whose system calls follow the Linux ABI.
+The same kernel runs x86-64 Linux ELF programs, unmodified, as WSL 1 does. A Linux process is an ordinary fainux process (address space, threads, scheduler, memory) whose system calls follow the Linux ABI. Windows and Linux programs run side by side on the same processors.
 
-`kernel/src/linux.rs` loads the ELF file, fixed-address or static-pie, and builds the first stack as `execve` does: argv, the environment and the auxiliary vector with `AT_PHDR`, `AT_RANDOM` and the rest.
+## Loading
 
-The `syscall` instruction is the same for both worlds, so the entry checks a flag the scheduler sets for each processor from the thread it runs, and sends a Linux thread to `linux::dispatch`. The number is in `rax`, the arguments in `rdi, rsi, rdx, r10, r8, r9`, a negative errno comes back, and every register but `rax`, `rcx` and `r11` is kept, as glibc and musl expect.
+`kernel/src/linux.rs` loads the ELF file, fixed-address or position-independent (where Linux puts PIE programs), and builds the first stack as `execve` does: argv, the environment and the auxiliary vector with `AT_PHDR`, `AT_RANDOM` and the rest.
 
-About 45 calls so far: `read`, `write` and `writev` on the standard descriptors, `mmap`, `munmap`, `brk`, `arch_prctl` for TLS, `clock_gettime`, `nanosleep`, `uname`, `getrandom`, `prlimit64` and the start-up calls of glibc and musl. `tests/linux/hello.c` built with musl, musl static-pie and glibc prints the same as on Linux.
+A dynamically linked program gets the dynamic linker its `PT_INTERP` names mapped beside it (glibc's `ld-linux-x86-64.so.2` or musl's `ld-musl-x86_64.so.1`) and starts there, with `AT_BASE` and `AT_ENTRY` telling it where both are. The dynamic linker maps the libraries itself with `mmap` of their files, so `libm`, `libstdc++`, `$ORIGIN` run paths, thread-local storage and `dlopen` work as on Linux.
 
-Still to come: files, `fork` and `execve`, signals, threads (`clone`, `futex`) and dynamic linking.
+## System calls
+
+The `syscall` instruction is the same for both worlds, so the entry checks a flag the scheduler sets for each processor from the thread it runs, and sends a Linux thread to `linux::dispatch`. The number is in `rax`, the arguments in `rdi, rsi, rdx, r10, r8, r9`, a negative errno comes back, and every register but `rax`, `rcx` and `r11` is kept, as glibc and musl expect. About 130 calls so far.
+
+## Files
+
+`kernel/src/vfs.rs` is the file tree Linux programs see, kept in memory: the root file system from `linux.tar` on C: (Ubuntu's static busybox with a link for each of its programs, and glibc's and musl's dynamic linkers and libraries), C: itself under `/mnt/c`, `/dev/null`, `/dev/zero`, `/dev/urandom`, `/dev/tty` and `/proc/self/exe`. It keeps symbolic and hard links, modes, owners and times.
+
+Descriptors share open files across `dup` and `fork` as on Linux (files, directories, pipes, the console), with `getdents64`, `poll`, `sendfile`, `fcntl` and `O_CLOEXEC`.
+
+## Processes and signals
+
+`fork` shares the address space copy-on-write: both sides map the same frames read-only, and the first write to a page gives the writer its own copy. `execve` replaces the image (ELF programs and `#!` scripts), and `wait4` collects children. A Linux pid is its first thread's id.
+
+Signal handlers run on a Linux `rt_sigframe` (registers, mask and SSE state) and come back through `rt_sigreturn`. SIGCHLD reaches the parent, SIGPIPE ends a writer whose reader has gone, `kill` ends processes, and `sigsuspend` and `SA_RESTART` behave.
+
+## Threads
+
+A Linux thread is a fainux thread of the same process. `clone` with `CLONE_THREAD` gives it its own stack, TLS and signal mask. `futex` sleeps on the same address waits as `WaitOnAddress` (wait, wake, the bitset and requeue forms, `WAKE_OP`, timeouts on either clock), and `set_tid_address` / `CLONE_CHILD_CLEARTID` wake `pthread_join` when a thread ends.
+
+## Tested against Linux
+
+Busybox's shell running pipelines, subshells, background jobs and `find`, `tar`, `gzip`, `awk` and more; C programs built with musl, musl static-pie and glibc; pthreads; dynamically linked C and C++ — each prints the same under fainux as on Linux. The [oracle](/docs/testing) runs their native side in WSL.
+
+Still to come: a terminal (termios, job control), sockets, and files kept on a disk.

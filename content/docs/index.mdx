@@ -3,9 +3,9 @@ title: Introduction
 description: What fainux is, and how far it has come.
 ---
 
-fainux is an x64 kernel written in Rust that aims to be **binary-compatible with Windows NT**. It boots on UEFI and runs unmodified Windows programs (`.exe`) and unmodified Windows kernel drivers (`.sys`).
+fainux is an x64 kernel written in Rust that aims to be **binary-compatible with both Windows NT and Linux**. It boots on UEFI and runs unmodified Windows programs (`.exe`), unmodified Windows kernel drivers (`.sys`) and unmodified Linux programs (ELF), side by side on the same kernel.
 
-It is not built on Linux or Wine. The kernel, the system call layer and the user-mode system DLLs are all written from scratch, so real Windows drivers can be loaded the way Windows loads them.
+It is not built on the Linux kernel or Wine. The kernel, both system call layers (NT and Linux) and the user-mode system DLLs are all written from scratch, so real Windows drivers can be loaded the way Windows loads them, and Linux programs see the Linux ABI they were built for.
 
 <Callout title="Status" type="warn">
   An early feasibility probe, started on 15 December 2026. It is not an OS you can use yet.
@@ -17,7 +17,8 @@ It is not built on Linux or Wine. The kernel, the system call layer and the user
 - **Processes and threads.** Separate address spaces, handle tables, preemptive scheduling on every processor, and the full set of Win32 waits and locks.
 - **Drivers.** An I/O manager, Plug and Play, Storport, NDIS and a small dxgkrnl laid out like Windows', so Microsoft's own USB, NVMe and network drivers and Red Hat's virtio drivers load unmodified.
 - **A desktop.** A shell laid out like Windows 11's, with Start, the taskbar, Alt+Tab, snapping, File Explorer, Task Manager and Settings.
-- **32-bit and Linux programs.** 32-bit `.exe` files run through WoW64, and static x86-64 Linux ELF programs run beside them, as on WSL 1.
+- **32-bit programs.** 32-bit `.exe` files run through WoW64.
+- **Linux programs.** x86-64 ELF programs run beside the Windows ones, as on WSL 1: static or dynamically linked with glibc or musl, with files, pipes, copy-on-write `fork`, `execve`, signals, threads and `futex`. Busybox's shell runs pipelines and scripts exactly as on Linux.
 
 <Cards>
   <Card title="Get started" href="/docs/getting-started" description="Boot the release image in QEMU, or build the full demo." />

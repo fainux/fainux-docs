@@ -72,7 +72,7 @@ export default function HomePage() {
       {/* Pillars */}
       <section className="mx-auto w-full max-w-6xl px-6 py-20">
         <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">{t.pillarsTitle}</h2>
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           {t.pillars.map((p, i) => (
             <div key={p.title} className="rounded-xl border bg-fd-card p-6">
               <div className="font-mono text-xs text-fd-primary">0{i + 1}</div>
@@ -95,7 +95,7 @@ export default function HomePage() {
               {t.allPrograms} →
             </Link>
           </div>
-          <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
             {t.appGroups.map((g) => (
               <div key={g.title}>
                 <h3 className="text-xs font-semibold uppercase tracking-wider text-fd-muted-foreground">{g.title}</h3>

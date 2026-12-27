@@ -3,7 +3,7 @@ title: What runs
 description: Programs and drivers that run on fainux unmodified.
 ---
 
-Everything on this page is the official build, copied from a Windows installation or downloaded and checked against its SHA-256. None of it is patched for fainux. Each entry says what had to be built for it, which is a good map of how much of Windows fainux has grown.
+Everything on this page is the official build, copied from a Windows installation, taken from Ubuntu's packages, or downloaded and checked against its SHA-256. None of it is patched for fainux. Each entry says what had to be built for it, which is a good map of how much of Windows fainux has grown.
 
 <Callout>
   Microsoft's files and third-party programs are not part of the repository or the release: `tools/fetch-native.sh` fetches them for local use only.
@@ -21,6 +21,18 @@ Everything on this page is the official build, copied from a Windows installatio
 | **curl** | HTTP and HTTPS, through fainux's own Schannel in Rust. |
 | **winver** | Through shell32's `ShellAboutW`, with fainux's banner. |
 | **32-bit tools** | Notepad, cmd, Registry Editor, Character Map and winver from `SysWOW64`, through WoW64. |
+
+## From Linux
+
+Linux programs run beside the Windows ones, from a root file system built from Ubuntu's packages by `tests/linux/build.sh`. Each prints the same under fainux as on Linux.
+
+| Program | Notes |
+| --- | --- |
+| **busybox `sh`** (ash) | Ubuntu's static busybox, with a link for each of its 276 programs. Pipelines, command substitution, subshells, background jobs, here-documents; `/bin/sh -i` at the console prompt runs it interactively. |
+| **`find`, `xargs`, `tar`, `gzip`, `awk`, `sed`, `sort`, `md5sum`** | From busybox, started by the shell through `fork`, `execve` and `wait4`. |
+| **C programs with glibc and musl** | Static, static-pie and dynamically linked through glibc's and musl's own `ld.so`: `libm`, a library found through `$ORIGIN`, thread-local storage, plug-ins through `dlopen`. |
+| **pthreads** | Mutexes, condition variables, semaphores, barriers and timed waits, on `clone` and `futex`. |
+| **C++ with libstdc++** | Exceptions thrown through destructors, `std::thread`. |
 
 ## Large applications
 

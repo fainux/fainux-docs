@@ -23,7 +23,9 @@ fainux is an early probe. These are the gaps it knows about.
 
 ## Linux programs
 
-Files, `fork` and `execve`, signals, threads (`clone`, `futex`) and dynamic linking.
+- A terminal: termios and job control. The interactive shell uses the console's own line editing for now.
+- Sockets.
+- Files kept on a disk: the Linux file tree lives in memory and starts from `linux.tar` at each boot.
 
 ## Real hardware
 
