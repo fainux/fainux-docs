@@ -25,7 +25,7 @@ public/screenshots/          screenshots taken from fainux
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds the site on every push to `main` and publishes it with GitHub Pages (Settings > Pages > Source: GitHub Actions). It sets `NEXT_PUBLIC_BASE_PATH` from the Pages configuration, so the site works both at `https://<user>.github.io/fainux-docs/` and on a custom domain.
+`.github/workflows/deploy.yml` builds the site on every push to `master` and publishes it with GitHub Pages (Settings > Pages > Source: GitHub Actions). It sets `NEXT_PUBLIC_BASE_PATH` from the Pages configuration, so the site works both at `https://<user>.github.io/fainux-docs/` and on a custom domain.
 
 To build for a sub-path locally:
 

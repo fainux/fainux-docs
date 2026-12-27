@@ -12,5 +12,5 @@ export const projectUrl = 'https://github.com/hsluoyz/fainux';
 export const gitConfig = {
   user: 'hsluoyz',
   repo: 'fainux-docs',
-  branch: 'main',
+  branch: 'master',
 };
