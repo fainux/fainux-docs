@@ -5,7 +5,7 @@ export const docsRoute = '/docs';
 export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
 // The kernel's repository.
-export const projectUrl = 'https://github.com/hsluoyz/fainux';
+export const projectUrl = 'https://github.com/fainux/fainux';
 
 // This site's repository, for the "Edit on GitHub" links.
 export const gitConfig = {

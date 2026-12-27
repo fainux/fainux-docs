@@ -1,6 +1,6 @@
 # fainux-docs
 
-The website of [fainux](https://github.com/hsluoyz/fainux), an x64 kernel written in Rust that runs unmodified Windows programs and drivers. Built with [Fumadocs](https://fumadocs.dev) on Next.js and exported as a static site.
+The website of [fainux](https://github.com/fainux/fainux), an x64 kernel written in Rust that runs unmodified Windows programs and drivers. Built with [Fumadocs](https://fumadocs.dev) on Next.js and exported as a static site.
 
 ## Develop
 
