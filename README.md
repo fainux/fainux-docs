@@ -25,7 +25,7 @@ public/screenshots/          screenshots taken from fainux
 
 ## Deploy
 
-The site is at [fainux.org](https://fainux.org), hosted on Vercel. `.github/workflows/vercel.yml` deploys it on every push to `master`; Vercel builds the static export (`out/`).
+The site is at [fainux.org](https://fainux.org), hosted on Vercel. `.github/workflows/vercel.yml` deploys it on every push to `master`; Vercel builds the static export (`out/`). `scripts/flatten-segments.mjs` runs after `next build`: Next 16 writes prefetch segments as `__next.X/a/__PAGE__.txt` but requests `__next.X.a.__PAGE__.txt`, so it copies each one to the dotted name.
 
 To build for a sub-path instead of a domain root:
 
