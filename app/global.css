@@ -149,3 +149,192 @@ html > body[data-scroll-locked] {
 #nd-home-layout #nd-nav button kbd {
   border-radius: 4px;
 }
+
+/* ---- The docs ---------------------------------------------------------------------------------
+   Set as a book on the same paper: the sidebar a shade darker and ruled off, titles in blue serif,
+   section headings ruled under (solid, then dashed), the text in Plex Mono, and code, tables and
+   notes with square corners and the accent's thin rules. */
+
+:root {
+  --docs-sidebar: oklch(0.955 0.006 85);
+  --docs-rule: color-mix(in oklab, var(--color-fd-primary) 18%, transparent);
+  --docs-tint: color-mix(in oklab, var(--color-fd-primary) 9%, transparent);
+}
+
+.dark {
+  --docs-sidebar: oklch(0.15 0.004 270);
+  --docs-rule: color-mix(in oklab, var(--color-fd-primary) 22%, transparent);
+  --docs-tint: color-mix(in oklab, var(--color-fd-primary) 13%, transparent);
+}
+
+/* The bar across the top. */
+#nd-notebook-layout #nd-subnav {
+  border-bottom: 1px solid var(--color-fd-border);
+}
+
+#nd-notebook-layout #nd-subnav :is(button, a[href="/docs"], a[href="/docs/programs"]) {
+  border-radius: 4px;
+}
+
+#nd-notebook-layout #nd-subnav button kbd {
+  border-radius: 3px;
+}
+
+#nd-notebook-layout #nd-subnav a[href^="/docs"] {
+  font-family: var(--font-mono);
+}
+
+/* The sidebar: a darker column ruled off from the page. Fumadocs' neutral theme gives it grey
+   colors of its own in the dark; these keep it on the paper. */
+#nd-notebook-layout :is(#nd-sidebar, #nd-sidebar-mobile) {
+  background: var(--docs-sidebar);
+  border-inline: 1px solid var(--color-fd-border);
+  font-family: var(--font-mono);
+  --color-fd-muted: var(--docs-sidebar);
+  --color-fd-secondary: var(--docs-sidebar);
+  --color-fd-muted-foreground: oklch(0.47 0.012 270);
+}
+
+.dark #nd-notebook-layout :is(#nd-sidebar, #nd-sidebar-mobile) {
+  --color-fd-muted-foreground: oklch(0.68 0.01 270);
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) :is(a, button) {
+  border-radius: 2px;
+  padding-block: 0.3rem;
+}
+
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active="true"] {
+  background: var(--docs-tint);
+  color: var(--color-fd-primary);
+}
+
+/* A group's title ("Inside fainux") in the accent, as a chapter's. */
+:is(#nd-sidebar, #nd-sidebar-mobile) p {
+  color: var(--color-fd-primary);
+}
+
+/* The page. */
+#nd-page h1 {
+  color: var(--color-fd-primary);
+  font-weight: 400;
+  font-size: 2.15rem;
+  letter-spacing: -0.01em;
+}
+
+#nd-page h1 + p {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+#nd-page .prose {
+  --tw-prose-body: var(--color-fd-muted-foreground);
+  --tw-prose-headings: var(--color-fd-foreground);
+  --tw-prose-links: var(--color-fd-primary);
+  --tw-prose-th-borders: var(--docs-rule);
+  --tw-prose-td-borders: var(--docs-rule);
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  line-height: 1.8;
+}
+
+#nd-page .prose :is(strong, b) {
+  font-weight: 500;
+}
+
+#nd-page .prose :is(h2, h3, h4) {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.005em;
+}
+
+#nd-page .prose h2 {
+  font-size: 1.6rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--color-fd-border);
+}
+
+#nd-page .prose h3:not([data-card] *) {
+  font-size: 1.3rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px dashed var(--color-fd-border);
+}
+
+#nd-page .prose a:not([data-card]) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in oklab, var(--color-fd-primary) 45%, transparent);
+  font-weight: 400;
+}
+
+/* Code in a line: tinted, no frame. */
+#nd-page .prose :not(pre) > code {
+  background: var(--docs-tint);
+  border: 0;
+  border-radius: 3px;
+  padding: 0.1em 0.35em;
+  font-size: 0.9em;
+  color: var(--color-fd-foreground);
+}
+
+/* Code blocks, tables and notes: square, ruled in the accent. */
+#nd-page .prose :is(figure.shiki, pre) {
+  border-radius: 0;
+  border-color: var(--docs-rule);
+}
+
+#nd-page .prose figure.shiki > div:first-child {
+  border-radius: 0;
+}
+
+#nd-page .prose div:has(> table) {
+  border-radius: 0;
+}
+
+#nd-page .prose table {
+  border-radius: 0;
+  border: 0;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  line-height: 1.65;
+}
+
+#nd-page .prose :is(th, td) {
+  border: 1px solid var(--docs-rule);
+}
+
+#nd-page .prose thead th {
+  background: var(--docs-tint);
+  color: var(--color-fd-foreground);
+  font-weight: 500;
+}
+
+#nd-page .prose [style*="--callout-color"] {
+  border-radius: 0;
+  border-color: var(--docs-rule);
+  background: color-mix(in oklab, var(--color-fd-primary) 5%, var(--color-fd-background));
+}
+
+#nd-page .prose [style*="--callout-color"] > [role="none"] {
+  border-radius: 0;
+}
+
+/* Cards (the docs' index) and the page's footer links. */
+#nd-page :is(a[data-card], .prose a[data-card]),
+#nd-page > div:last-child a {
+  border-radius: 0;
+}
+
+/* On this page: the outline in Plex Mono, its title as a group's. */
+#nd-toc,
+[data-toc-popover-trigger],
+[data-toc-popover-trigger] ~ * {
+  font-family: var(--font-mono);
+}
+
+#nd-toc #toc-title {
+  font-family: var(--font-mono);
+  color: var(--color-fd-primary);
+}
