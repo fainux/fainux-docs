@@ -3,12 +3,12 @@ title: Introduction
 description: What fainux is, and how far it has come.
 ---
 
-fainux is an x64 kernel written in Rust that aims to be **binary-compatible with both Windows NT and Linux**. It boots on UEFI and runs unmodified Windows programs (`.exe`), unmodified Windows kernel drivers (`.sys`) and unmodified Linux programs (ELF), side by side on the same kernel.
+fainux is an x64 operating system written in Rust that aims to be **binary-compatible with both Windows and Linux**. It boots on UEFI or installs to a disk, signs you in to a desktop of its own, and runs unmodified Windows programs (`.exe`), unmodified Windows kernel drivers (`.sys`) and unmodified Linux programs (ELF), side by side on the same kernel.
 
-It is not built on the Linux kernel or Wine. The kernel, both system call layers (NT and Linux) and the user-mode system DLLs are all written from scratch, so real Windows drivers can be loaded the way Windows loads them, and Linux programs see the Linux ABI they were built for.
+It is not built on the Linux kernel or Wine. The kernel, both system call layers (NT and Linux), the user-mode system DLLs, the services, the desktop and the X server are all written from scratch, so real Windows drivers can be loaded the way Windows loads them, and Linux programs see the Linux ABI they were built for.
 
 <Callout title="Status" type="warn">
-  An early feasibility probe, started on 15 December 2026. It is not an OS you can use yet.
+  An early feasibility probe, started on 15 December 2026. It is not ready for everyday use yet.
 </Callout>
 
 ## What it can do today

@@ -1,13 +1,13 @@
 // The home page's words.
 
 export const site = {
-  tagline: 'a Windows- and Linux-compatible kernel written in Rust',
+  tagline: 'a Windows- and Linux-compatible operating system written in Rust',
   description:
-    'fainux is an x64 kernel written from scratch in Rust that runs unmodified Windows programs, unmodified Windows kernel drivers and unmodified Linux programs, side by side. Built on neither Linux nor Wine.',
+    'fainux is an x64 operating system written from scratch in Rust, from the kernel to the desktop. It runs unmodified Windows programs, unmodified Windows kernel drivers and unmodified Linux programs, side by side. Built on neither Linux nor Wine.',
   badge: 'Early feasibility probe · started December 2026',
-  heroTitle: ['Windows and Linux programs,', 'on one kernel written from scratch.'],
+  heroTitle: ['Windows and Linux programs,', 'on one OS written from scratch.'],
   heroBody:
-    'fainux is an x64 kernel in Rust that aims to be binary-compatible with both Windows NT and Linux. It boots on UEFI and runs unmodified .exe programs, unmodified .sys drivers and unmodified Linux ELF programs, side by side. The kernel, both system call layers and the user-mode system DLLs are all its own: it is not built on the Linux kernel or Wine.',
+    'fainux is an x64 operating system in Rust that aims to be binary-compatible with both Windows and Linux. It boots on UEFI or installs to a disk, signs you in to a desktop of its own, and runs unmodified .exe programs, unmodified .sys drivers and unmodified Linux ELF programs, side by side. The kernel, both system call layers, the system DLLs, the desktop and the X server are all its own: it is not built on the Linux kernel or Wine.',
   getStarted: 'Get started',
   whatRuns: 'What runs',
   source: 'Source',
@@ -15,7 +15,7 @@ export const site = {
   showcase: {
     name: 'fainux',
     est: 'Est 2026',
-    line: ['One kernel, two ABIs.', 'Windows and Linux programs.'],
+    line: ['One OS, two ABIs.', 'Windows and Linux programs.'],
     button: 'Read the docs',
   },
   stats: [
