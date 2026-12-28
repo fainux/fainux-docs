@@ -8,7 +8,8 @@ fainux's system DLLs are Rust `cdylib`s loaded at fixed bases. They export what 
 | DLL | What it does |
 | --- | --- |
 | `ntdll` | NT system call stubs, the loader, the heap (which keeps freed large blocks for reuse), x64 SEH and unwinding, `__C_specific_handler`, dynamic function tables, dynamic TLS. |
-| `kernel32` | Forwards to ntdll as Windows layers them. Files, processes, threads, waits, the registry (`Reg*`), NLS with ICU, INI files, timer queues, ConPTY, in-process COM activation, `BSTR` and `VARIANT`, the `WinHttpRequest` object. |
+| `kernel32` | Forwards to ntdll as Windows layers them. Files, processes, threads, waits, the registry (`Reg*`), NLS with ICU and the ANSI code page (936, GBK, as on a Chinese Windows), INI files, timer queues, ConPTY, COM in and out of process, `BSTR` and `VARIANT`, the `WinHttpRequest` object. It also stands in for advapi32's security and service functions, netapi32's accounts, userenv's profiles, and other small system DLLs. |
+| `ucrtbase`, `msvcrt`, `vcruntime140`, `vcruntime140_1` | fainux's own C runtime, from one source tree (`dlls/crt`): stdio, printf and scanf with exact decimal conversion, strings and multibyte strings, locales, time, math, processes, the console, and C++ exceptions and RTTI through `__CxxFrameHandler3` and `4`. Each follows its runtime's own ways (msvcrt prints `1.#INF`, the Universal CRT exact digits), checked against Windows. |
 | `user32`, `win32u` | Windows, messages (per-thread queues, cross-thread `SendMessage`), dialogs from templates, menus, controls (edit, list box, combo box, scroll bar, rich edit), the clipboard, Raw Input, pointer messages. |
 | `gdi32` | DCs, DIB sections at every depth, regions, paths, TrueType fonts through ttf-parser with anti-aliased outlines, and the hand-off to an application's own `opengl32.dll`. |
 | `comctl32` | Tree view, list view, header, tab, toolbar, rebar, status bar, trackbar, tooltips, image lists, task dialogs. |
@@ -21,5 +22,7 @@ fainux's system DLLs are Rust `cdylib`s loaded at fixed bases. They export what 
 | `sspicli` | SSPI with Schannel as its one package: TLS 1.2 and 1.3 on rustls. |
 | `winmm` | `waveOut`, `PlaySound`, and WASAPI with one render endpoint. |
 | `ninput` | The Interaction Context API that XAML's gesture recognizers use. |
+| `svchost` | `svchost.exe`, which runs services that are DLLs. |
+| `vklayer` | An implicit Vulkan layer that works around a colour mix-up in Mesa's Windows swapchains. |
 
-Microsoft's own runtime DLLs, such as `ucrtbase.dll`, `vcruntime140.dll`, `msvcp140.dll`, `d3d11.dll` and `coreclr.dll`, run unmodified on top of these.
+Microsoft's own runtime DLLs, such as `msvcp140.dll`, `d3d11.dll`, `dxgi.dll` and `coreclr.dll`, run unmodified on top of these; so do Microsoft's `ucrtbase.dll` and `vcruntime140.dll` in place of fainux's, and the Khronos Vulkan loader, Mesa and DXVK.

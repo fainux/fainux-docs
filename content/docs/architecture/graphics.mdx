@@ -1,6 +1,6 @@
 ---
 title: Graphics
-description: The window manager, the desktop shell, OpenGL and Direct3D.
+description: The window manager, the desktop shell, OpenGL, Direct3D and Vulkan.
 ---
 
 ## The window manager
@@ -24,3 +24,13 @@ There is no GPU driver for OpenGL. As on Windows, gdi32's `ChoosePixelFormat`, `
 Microsoft's own `d3d11.dll`, `dxgi.dll`, `dxcore.dll` and the WARP rasterizer run unmodified. Below them, `win32u` answers as the graphics kernel does for the Microsoft Basic Render Driver: one adapter, devices, contexts, allocations, monitored fences and paging queues, taken from traces of the real one. A spinning cube draws at about 85 frames a second, and the frame read back is the same, to the byte, as on Windows.
 
 ANGLE runs on top of it, so WebGL in Chromium and the Godot editor work. The Windows App SDK's compositor draws WinUI 3 through it into fainux's `dcomp.dll`.
+
+## Vulkan and DXVK
+
+The Khronos loader (`vulkan-1.dll`) and Mesa's lavapipe, a software Vulkan 1.4 driver that compiles shaders with LLVM, are in System32, and the registry lists lavapipe's manifest as a GPU driver's installer would. `vulkaninfo`, unmodified, finds one device.
+
+DXVK 3.2.1 runs Direct3D 11 on it as it does on Windows: the cube draws at about 550 frames a second where WARP gives 100, and the back buffer is the same, to the byte, as WARP's on Windows. With DXVK's DLLs in `C:\Windows`, it runs with neither Microsoft's `d3d11.dll` nor its `dxgi.dll` on the disk. Vulkan is for 64-bit programs only, so far.
+
+## Linux programs
+
+Graphical Linux programs draw through fainux's own X server, `xserver.exe`, an ordinary Win32 program on the same desktop. Each X window is a native window with its own taskbar button and icon. See [Linux programs](/docs/architecture/linux#the-x-server).

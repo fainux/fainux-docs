@@ -22,26 +22,42 @@ kernel      syscall.rs      wm.rs
             unmodified .sys drivers
 ```
 
+Linux programs take a second path into the same kernel: their `syscall` instructions go to the Linux dispatcher instead of the NT one, and graphical ones talk X11 to `xserver.exe`, an ordinary Win32 program.
+
 ## The source tree
 
 ```text
-kernel/            the kernel (x86_64-unknown-uefi, no_std)
-  main.rs          boot, memory map, starting user mode
-  mm.rs heap.rs    page tables, physical memory, kernel heap
-  pe.rs process.rs PE loader, building a process
-  sched.rs         processes, threads and the preemptive scheduler
-  smp.rs           the other processors, the kernel lock, IPIs, TLB shootdown
-  syscall.rs       NT system calls (and 0x1000+ for the window manager)
-  ntos.rs io.rs ob.rs   ntoskrnl exports, the I/O manager, objects
-  pnp.rs wdm.rs    Plug and Play, more exports for WDM and KMDF drivers
-  storport.rs      the port driver for Storport miniports
-  fat.rs ntfs.rs   FAT32 volumes; NTFS volumes, read-only
-  ndis.rs net.rs   NDIS for network miniports; TCP/IP and sockets
-  wm.rs fb.rs      compositing and the framebuffer
-  linux.rs         Linux programs: the ELF loader and the Linux system calls
-dlls/              user-mode system DLLs, Rust cdylibs at fixed bases
-tests/             test programs (C, C++, Rust, .NET) and the oracle's list
-tools/             build, boot, demo, release, recording and oracle scripts
+kernel/src/          the kernel (x86_64-unknown-uefi, no_std)
+  main.rs arch.rs         boot, CPU setup
+  mm.rs heap.rs           page tables, physical memory, kernel heap
+  sched.rs smp.rs         threads, the scheduler, other processors, IPIs, TLB shootdown
+  acpi.rs aml.rs          ACPI tables and an AML interpreter: power-off, restart, interrupt routing
+  pe.rs process.rs        the PE loader, processes
+  syscall.rs              NT system calls (and the window manager's)
+  ntos.rs io.rs ob.rs     ntoskrnl exports, the I/O manager, objects
+  pnp.rs wdm.rs           Plug and Play, WDM and KMDF exports
+  storport.rs ndis.rs     port drivers for storage and network miniports
+  fltmgr.rs               the filter manager, for minifilters
+  dxgk.rs svga.rs fb.rs   display: dxgkrnl for display-only drivers, VMware SVGA, compositing
+  disk.rs fat.rs          C:, FAT32 volumes
+  ntfs.rs ntfsw.rs        NTFS, read and written
+  ext4.rs format.rs       ext4; partitioning and formatting as Windows does
+  efivar.rs               the firmware's variables (UEFI runtime services)
+  registry.rs             the registry
+  token.rs security.rs    access tokens, security descriptors, access checks
+  sam.rs uac.rs           local accounts, sign-in, User Account Control
+  scm.rs                  the service control manager
+  wm.rs kbd.rs            windows, compositing, keyboard and mouse
+  console.rs tty.rs       Windows consoles, Linux terminals
+  net.rs                  TCP/IP and sockets
+  audio.rs                sound
+  linux.rs vfs.rs         Linux programs: the ELF loader, the system calls, the file tree
+  lsock.rs lev.rs lproc.rs   Linux sockets, epoll/eventfd/timerfd, /proc and /sys
+dlls/                user-mode system DLLs in Rust (64-bit, and 32-bit for WoW64)
+  crt/                    fainux's C runtime: ucrtbase, msvcrt, vcruntime140, vcruntime140_1
+  svchost/                svchost.exe, the process of services that are DLLs
+tests/               test programs, the desktop and its apps, the X server, and the oracle's list
+tools/               build, boot, demo, release, recording and test scripts
 ```
 
 <Cards>
@@ -50,5 +66,6 @@ tools/             build, boot, demo, release, recording and oracle scripts
   <Card title="Drivers" href="/docs/architecture/drivers" description="The I/O manager, Plug and Play, Storport, NDIS, dxgkrnl." />
   <Card title="Graphics" href="/docs/architecture/graphics" description="The window manager, the desktop, OpenGL and Direct3D." />
   <Card title="Networking" href="/docs/architecture/networking" description="TCP/IP, Winsock and Schannel." />
-  <Card title="Linux programs" href="/docs/architecture/linux" description="ELF programs beside the Windows ones, through the Linux ABI." />
+  <Card title="Security and services" href="/docs/architecture/security" description="Tokens, accounts, UAC, services and out-of-process COM." />
+  <Card title="Linux programs" href="/docs/architecture/linux" description="ELF programs beside the Windows ones, through the Linux ABI, and an X server." />
 </Cards>

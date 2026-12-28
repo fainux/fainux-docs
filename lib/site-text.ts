@@ -35,11 +35,11 @@ export const site = {
     },
     {
       title: 'Linux programs beside them',
-      body: 'The same kernel speaks the Linux x86-64 ABI, as WSL 1 does: ELF programs, glibc’s and musl’s ld.so, fork with copy-on-write, execve, signals, threads and futexes. Busybox’s shell runs pipelines and scripts as on Linux.',
+      body: 'The same kernel speaks the Linux x86-64 ABI, as WSL 1 does: glibc’s and musl’s ld.so, fork, signals, futexes, terminals, sockets, epoll and inotify. An X server of fainux’s own draws GTK, Qt and Firefox for Linux on the same desktop.',
     },
     {
       title: 'Real Windows drivers',
-      body: 'An I/O manager, Plug and Play, Storport, NDIS and a small dxgkrnl laid out like Windows’, so Microsoft’s own USB, NVMe and network drivers and Red Hat’s virtio drivers load unmodified.',
+      body: 'An I/O manager, Plug and Play, KMDF, Storport, NDIS and a small dxgkrnl laid out like Windows’, so Microsoft’s USB and NVMe drivers, Intel’s and Realtek’s Ethernet drivers and Red Hat’s virtio drivers load unmodified.',
     },
     {
       title: 'Checked against Windows and Linux',
@@ -55,7 +55,14 @@ export const site = {
     },
     {
       title: 'From Linux',
-      items: ['busybox sh', 'awk · sed · find', 'tar · gzip', 'glibc · musl', 'libstdc++', 'dlopen plug-ins'],
+      items: [
+        'Firefox',
+        'gedit · Mousepad (GTK 3)',
+        'GNOME System Monitor (GTK 4)',
+        'FeatherPad (Qt 6) · Tk',
+        'bash · nano · vi',
+        'busybox’s 276 tools',
+      ],
     },
     {
       title: 'Big applications',
@@ -64,7 +71,14 @@ export const site = {
     { title: 'Games and media', items: ['Quake (OpenGL)', 'Chocolate Doom', 'ffplay', 'SumatraPDF', 'NetSurf'] },
     {
       title: 'Runtimes and UI stacks',
-      items: ['.NET 8 · PowerShell 7', 'Windows Forms', 'Python · Tk', 'WinUI 3', 'Direct3D 11 (WARP)'],
+      items: [
+        '.NET 8 · PowerShell 7',
+        'Windows Forms',
+        'Python · Tk',
+        'WinUI 3',
+        'Direct3D 11 (WARP)',
+        'Vulkan (lavapipe) · DXVK',
+      ],
     },
     {
       title: 'Tools and installers',
@@ -74,6 +88,16 @@ export const site = {
   allPrograms: 'The full list',
   galleryTitle: 'Screenshots',
   gallery: [
+    {
+      src: 'firefox.webp',
+      alt: 'Firefox for Linux on fainux, showing fainux.org',
+      caption: 'Mozilla’s Firefox for Linux, unmodified, drawn by fainux’s own X server, with its own taskbar button.',
+    },
+    {
+      src: 'gnome.webp',
+      alt: 'gedit and GNOME System Monitor on fainux',
+      caption: 'GNOME’s gedit (GTK 3) and System Monitor (GTK 4), its numbers from fainux’s /proc and /sys.',
+    },
     {
       src: 'blender.webp',
       alt: 'Blender 5.3 on fainux',
@@ -88,10 +112,13 @@ export const site = {
   driversTitle: 'Drivers that load as they are',
   drivers: [
     ['USBXHCI.SYS · USBHUB3.SYS · USBSTOR.SYS', 'Microsoft’s USB stack, with hot-plug, keyboards, mice and sticks'],
-    ['stornvme.sys', 'Microsoft’s NVMe miniport on fainux’s Storport; NTFS read-only'],
-    ['vmxnet3.sys', 'VMware’s network card through a small NDIS'],
+    ['stornvme.sys', 'Microsoft’s NVMe miniport on fainux’s Storport, with NTFS read and written'],
+    [
+      'e1i68x64.sys · rt640x64.sys · vmxnet3.sys',
+      'Intel’s, Realtek’s and VMware’s Ethernet drivers through fainux’s NDIS',
+    ],
     ['viogpudo.sys · viostor.sys', 'Red Hat’s virtio display and disk drivers'],
-    ['PROCEXP152.SYS', 'Process Explorer’s own kernel driver'],
+    ['PROCEXP152.SYS · PROCMON26.SYS', 'Process Explorer’s and Process Monitor’s own kernel drivers'],
     ['null.sys · beep.sys', 'the first two, and still in the demo'],
   ],
   progressTitle: 'How far along',
@@ -127,7 +154,7 @@ export const site = {
         ['Files', 70],
         ['System calls', 60],
         ['Networking', 55],
-        ['X11', 45],
+        ['X11', 55],
         ['Sandboxes and containers', 5],
         ['Wayland', 0],
         ['D-Bus', 0],
@@ -141,7 +168,7 @@ export const site = {
       note: 'Shared by both: hardware, installation and the GPU',
       rows: [
         ['Installation', 50],
-        ['Robustness', 40],
+        ['Robustness', 45],
         ['Real hardware', 35],
         ['Redistribution', 30],
         ['GPU acceleration', 5],

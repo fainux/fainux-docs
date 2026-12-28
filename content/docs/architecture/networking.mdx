@@ -5,7 +5,7 @@ description: TCP/IP in the kernel, Winsock in Rust, and Schannel on rustls.
 
 ## TCP/IP
 
-The kernel drives QEMU's virtio-net card (or VMware's vmxnet3 through [NDIS](/docs/architecture/drivers#ndis)) and runs a TCP/IP stack built on smoltcp. It gets its address by DHCP at boot and resolves names through QEMU's DNS. Connections between sockets on 127.0.0.1 stay in the kernel, without the card, which is how IDLE talks to its second Python process.
+The kernel drives QEMU's virtio-net card itself, and through [NDIS](/docs/architecture/drivers#ndis) runs Windows' own drivers for VMware's vmxnet3 and for Intel's and Realtek's Ethernet ports. Above them is a TCP/IP stack built on smoltcp. It gets its address by DHCP at boot and resolves names through QEMU's DNS. Connections between sockets on 127.0.0.1 stay in the kernel, without the card, which is how IDLE talks to its second Python process. Linux programs' TCP and UDP sockets are the same sockets, so a Linux program and a Windows one can talk to each other, and both reach the network through the same stack.
 
 ## Winsock
 
@@ -17,4 +17,4 @@ The kernel drives QEMU's virtio-net card (or VMware's vmxnet3 through [NDIS](/do
 
 Programs call it as on Windows: `AcquireCredentialsHandle`, `InitializeSecurityContext` with ALPN, `EncryptMessage` and `DecryptMessage`. Windows' own `curl.exe` fetches over HTTPS and reports `SEC_E_CERT_EXPIRED`, `SEC_E_WRONG_PRINCIPAL` or `SEC_E_UNTRUSTED_ROOT` for badssl.com's bad certificates, as on Windows.
 
-Not there yet: revocation checks, a TLS server, client certificates, Kerberos, NTLM and Negotiate.
+Not there yet: revocation checks, a TLS server, client certificates, Kerberos, NTLM and Negotiate, and IPv6.

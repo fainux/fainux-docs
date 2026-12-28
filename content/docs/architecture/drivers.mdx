@@ -22,11 +22,21 @@ That is enough for Microsoft's USB stack on KMDF (`Wdf01000.sys`): `USBXHCI.SYS`
 - Red Hat's `viostor.sys` for virtio disks, with a FAT32 D: drive that reads and writes;
 - Microsoft's `stornvme.sys` on every NVMe controller, which asks more of the port driver: resource filters, NUMA topology, DMA memory, interlocked lists.
 
-On top of them, `fat.rs` mounts FAT32 volumes and `ntfs.rs` reads NTFS volumes: MFT records, `$ATTRIBUTE_LIST`, index B+ trees, sparse and LZNT1-compressed files, junctions and symbolic links. NTFS is read-only for now.
+On top of them, `fat.rs` mounts FAT32 volumes, and `ntfs.rs` reads NTFS volumes: MFT records, `$ATTRIBUTE_LIST`, index B+ trees, sparse and LZNT1-compressed files, junctions and symbolic links. `ntfsw.rs` writes them as Windows' `ntfs.sys` lays them out: files made, grown, cut short, renamed, moved and deleted, folders made and removed, index B-trees changed in place or built again, `$MFT` grown when it is full. `tools/ntfscheck.py` makes thousands of changes to a volume under fainux and on Windows, compares both listings line by line, and has chkdsk check fainux's copy.
+
+There is no journal: before the first change the volume is marked dirty, and each flush clears the mark once the disk has what was written, so a volume switched off in between gets chkdsk. A volume Windows did not leave clean (hibernated, or shut down with Fast Startup) stays read-only.
+
+`format.rs` partitions and formats a blank disk as Windows Setup does (GPT, a FAT32 EFI system partition, NTFS with Windows' own cluster sizes, `$LogFile` size and system files), and `ext4.rs` reads and writes the ext4 partition Linux's `/` lives on.
 
 ## NDIS
 
-`kernel/src/ndis.rs` is a small `ndis.sys`: the 46 NDIS calls Microsoft's `vmxnet3.sys` makes, from registering the miniport to NET_BUFFER_LISTs, scatter/gather DMA and status indications. In VMware, curl downloads over HTTPS at 19 MB/s through it.
+`kernel/src/ndis.rs` is a small `ndis.sys`. It began with the 46 NDIS calls Microsoft's `vmxnet3.sys` makes, from registering the miniport to NET_BUFFER_LISTs, scatter/gather DMA and status indications; in VMware, curl downloads over HTTPS at 19 MB/s through it.
+
+The Ethernet ports of real PCs run on the drivers Windows 11 ships for them, which ask for what NDIS gives a full-featured miniport: shared memory with its scatter/gather list, NET_BUFFER pools, OID requests completed later, DPCs, timers and work items, read/write locks, the PCI configuration space and a control device. Intel's `e1i68x64.sys` drives the 82574L, 82576, I210, I211 and I219; Realtek's `rt640x64.sys` (on KMDF) loads and registers its miniport for the RTL8111/8168 and RTL8125, but has yet to run on a real card.
+
+## The filter manager
+
+`kernel/src/fltmgr.rs` is enough of `fltmgr.sys`, and of the other callbacks a monitoring driver registers, for Process Monitor's own driver, `PROCMON26.SYS`, to run unmodified: minifilters with pre- and post-operation callbacks around each request to a file on C: and D:, communication ports to the program, process, thread and image-load notify routines, and registry callbacks.
 
 ## dxgkrnl
 

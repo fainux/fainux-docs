@@ -1,4 +1,4 @@
 {
   "title": "Architecture",
-  "pages": ["index", "kernel", "system-dlls", "drivers", "graphics", "networking", "linux"]
+  "pages": ["index", "kernel", "system-dlls", "drivers", "graphics", "networking", "security", "linux"]
 }

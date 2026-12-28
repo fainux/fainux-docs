@@ -1,0 +1,34 @@
+---
+title: Security and services
+description: Tokens and access checks, local accounts and UAC, services, and COM between processes.
+---
+
+## Tokens, security descriptors and access checks
+
+Programs run with access tokens, objects have security descriptors, and the kernel checks one against the other as Windows does. `tests/src/sectest.c` prints the same under fainux as on Windows: SIDs and their names, SDDL both ways, every `GetTokenInformation` class, adjusting privileges and groups, duplicating, restricting and impersonating tokens, `AccessCheck`, and the security of files, folders and keys.
+
+- `dlls/common/sec.rs`, shared by the kernel and the DLLs, has SIDs, ACLs, self-relative descriptors, SDDL and the access check itself: deny-first order, owner rights, restricted tokens' second pass, mandatory labels, and the privileges that grant access. It also makes a new object's descriptor from its parent's and its creator's, with inheritance.
+- `kernel/src/token.rs` keeps the tokens: the signed-in user's (with UAC, a filtered token and the elevated one linked to it), SYSTEM's and the service accounts'.
+- `kernel/src/security.rs` keeps the descriptors of C:'s files and folders (Windows' own for `\Windows`, `\Program Files` and `\Users`), of keys and of processes. Opening, creating and deleting check them.
+
+Not there: auditing (SACLs are kept, nothing is logged).
+
+## Accounts, sign-in and User Account Control
+
+`kernel/src/sam.rs` is the SAM, kept in the registry where Windows keeps it: users with the NT hash of their password, and groups. A new installation has Administrator and Guest (both disabled), DefaultAccount and `user`, an administrator with no password. `LogonUser` checks the password and the account's flags, and a profile (`C:\Users\<name>` and its hive) is made at the first sign-in.
+
+With more than one account to choose from, or one with a password, the sign-in screen (`logonui.exe`) starts at boot; Explorer then runs as the user who signed in. Signing out ends the session's processes and goes back to it.
+
+`kernel/src/uac.rs` reads the UAC policy and a program's manifest. A program that asks for more than the caller has fails to start with `ERROR_ELEVATION_REQUIRED`, and `ShellExecute`'s `runas` elevates: at once, or after `consent.exe` asks Yes or No (or an administrator's password) over the dimmed screen, as the policy says. `tests/src/usertest.c` and `uactest.c` compare it all with Windows.
+
+## Services
+
+`kernel/src/scm.rs` does what Windows' `services.exe` does. The database is the registry's `HKLM\SYSTEM\CurrentControlSet\Services`. A service starts in a process of its own with its account's token (LocalSystem, LOCAL SERVICE or NETWORK SERVICE), or joins the running process of the share-process services; it can be paused, continued, stopped, sent controls of its own and deleted, and auto-start services start at boot.
+
+Services that are DLLs run in fainux's own `svchost.exe` (`dlls/svchost`), started as `svchost.exe -k <group>`: it loads each service's `ServiceDll` and calls its `ServiceMain`, and unloads the DLL after it stops when the service asks for that. `tests/src/svctest.c` and `tests/src/svchost` print the same on fainux as on Windows.
+
+## COM between processes
+
+A client's `CoCreateInstance` with `CLSCTX_LOCAL_SERVER` starts the class's `LocalServer32`, and its calls go to the server and back through the proxies and stubs MIDL generated from the program's own IDL, unmodified. fainux has the apartments (an STA's calls run through a hidden window), a transport over named pipes, standard and custom marshaling, and an NDR engine that runs MIDL's `/Oicf` format strings, with BSTRs, VARIANTs and SAFEARRAYs. It is in `dlls/kernel32/src/dcom`, for 64-bit programs.
+
+Not there: type library marshaling, and DCOM between machines.

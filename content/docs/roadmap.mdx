@@ -1,32 +1,47 @@
 ---
 title: Not there yet
-description: Known gaps, from the kernel to the user-mode libraries.
+description: Known gaps, from the hardware to the user-mode libraries.
 ---
 
-fainux is an early probe. These are the gaps it knows about.
+fainux is an early probe, far from a release. These are the gaps it knows about. The home page's [How far along](/#how-far-along) puts a rough number on each area.
 
-## Kernel
+## Redistribution
 
-- Part of the kernel still runs under one big lock; the scheduler, heap, handle tables, frames and address spaces already have locks of their own.
-- NTFS is read-only. Files compressed with WOF (CompactOS), EFS-encrypted files, BitLocker volumes and alternate data streams are not read.
-- An NVMe drive behind Intel VMD (RST "RAID" mode) is not seen.
-- A daylight-saving change while fainux runs is not followed: the bias is fixed at boot.
-- Ctrl+C does not reach running console programs.
+Most of the demo uses Microsoft's files copied from a local Windows (`native/`, never committed): its programs, runtimes, `d3d11.dll` and WARP, fonts, and the NVMe, USB and network drivers. The [release](/docs/getting-started#the-release-image) that can be given away carries none of them, and so runs only in QEMU.
 
-## User mode
-
-- COM beyond in-process servers.
-- The Font and Print common dialogs (they are cancelled).
-- DXGI's flip model, which needs the compositor; programs fall back to blt.
-- WinINet.
-- TLS: revocation checks, a TLS server, client certificates, Kerberos, NTLM and Negotiate.
-
-## Linux programs
-
-- A terminal: termios and job control. The interactive shell uses the console's own line editing for now.
-- Sockets.
-- Files kept on a disk: the Linux file tree lives in memory and starts from `linux.tar` at each boot.
+Its C runtime is fainux's own, C++ exceptions included, but C++ programs built with Visual Studio still need Microsoft's `msvcp140.dll` (the C++ library). So of the open-source programs the release carries, those are the ones that bring their runtime with them: Chromium, Notepad++, SumatraPDF and PuTTY.
 
 ## Real hardware
 
-The release image does not run on real PCs: their keyboards and mice need Microsoft's USB drivers, which the release cannot carry. The full demo on a USB stick does run on PCs, and leaves the PC's own disks alone.
+- ACPI covers power-off, restart, the fixed power button and PCI interrupt routing, but not sleep, the embedded controller (battery, lid, thermal zones) or general-purpose events.
+- Device interrupts are polled.
+- No GPU acceleration: 3D runs on WARP, llvmpipe or lavapipe.
+- No Wi-Fi or Bluetooth. Realtek's Ethernet driver has not run on a real card yet.
+- Secure Boot must be off.
+
+## Installation
+
+`setup` installs fainux on a blank disk, but not yet next to Windows on its disk, and C: cannot yet be on a SATA disk.
+
+## Robustness
+
+- NTFS is written without a journal: a volume left dirty mounts read-only until chkdsk.
+- Part of the kernel still runs under one big lock; the scheduler, heap, handle tables, frames and address spaces already have locks of their own.
+- Local accounts, the sign-in screen, UAC, tokens, security descriptors and access checks are there, but not auditing; one user is signed in at a time, with no fast user switching or lock screen.
+
+## Windows compatibility
+
+- No type library marshaling, and no DCOM between machines.
+- No Font or Print dialogs, and no printing.
+- No TLS server, Kerberos or NTLM, and no IPv6.
+- No alternate data streams, WOF-compressed (CompactOS) or EFS-encrypted files, or BitLocker volumes; an NVMe drive behind Intel VMD is not seen.
+- No Direct3D 12, no Direct3D 9 or 8 of fainux's own (DXVK's are untried), and next to no Media Foundation decoding. Vulkan runs only in software (lavapipe), and only for 64-bit programs.
+- No input methods (TSF, IME).
+
+## Linux compatibility
+
+- Files Linux programs write outside the drives (`/root`, `/etc` ...) outlive a restart only with somewhere to keep them: the ext4 partition Setup makes, an installed fainux's C:, or a D:. `/tmp` never does.
+- No AF_INET6 or `signalfd`, and netlink sends no events.
+- No D-Bus, no sound (PulseAudio, PipeWire, ALSA) and no `ptrace`.
+- No namespaces, seccomp or cgroups: sandboxes run without them, and containers do not run.
+- The X server has no GLX, MIT-SHM or Composite (GTK 4 draws with cairo, in software), and there is no Wayland.

@@ -13,12 +13,14 @@ It is not built on the Linux kernel or Wine. The kernel, both system call layers
 
 ## What it can do today
 
-- **Programs.** A PE loader with imports, relocations and forwarders, and NT system calls behind `ntdll.dll`. Console programs built with MinGW, with MSVC (static or dynamic CRT, Microsoft's own `ucrtbase.dll` and `msvcp140.dll`) and with Rust `std` print exactly what they print on Windows. Large GUI applications such as Chromium, Visual Studio Code, LibreOffice, Blender and the Godot editor run too.
+- **Programs.** A PE loader with imports, relocations and forwarders, and NT system calls behind `ntdll.dll`. Console programs built with MinGW, with MSVC (static or dynamic CRT) and with Rust `std` print exactly what they print on Windows, on fainux's own C runtime or Microsoft's. Large GUI applications such as Chromium, Visual Studio Code, LibreOffice, Blender and the Godot editor run too.
 - **Processes and threads.** Separate address spaces, handle tables, preemptive scheduling on every processor, and the full set of Win32 waits and locks.
-- **Drivers.** An I/O manager, Plug and Play, Storport, NDIS and a small dxgkrnl laid out like Windows', so Microsoft's own USB, NVMe and network drivers and Red Hat's virtio drivers load unmodified.
-- **A desktop.** A shell laid out like Windows 11's, with Start, the taskbar, Alt+Tab, snapping, File Explorer, Task Manager and Settings.
+- **Drivers.** An I/O manager, Plug and Play, KMDF, Storport, NDIS and a small dxgkrnl laid out like Windows', so Microsoft's own USB and NVMe drivers, Intel's and Realtek's Ethernet drivers and Red Hat's virtio drivers load unmodified.
+- **Disks.** NTFS read and written (Windows' chkdsk finds nothing wrong with what fainux writes), FAT32 and ext4. `setup` installs fainux on a disk as Windows Setup does, with C: on NTFS and a firmware boot entry.
+- **A desktop.** A shell laid out like Windows 11's, with Start, the taskbar, Alt+Tab, snapping, File Explorer, Task Manager and Settings; local accounts, a sign-in screen and User Account Control.
+- **System services.** Tokens, security descriptors and access checks; a service control manager, and services that are programs or DLLs in `svchost.exe`; out-of-process COM.
 - **32-bit programs.** 32-bit `.exe` files run through WoW64.
-- **Linux programs.** x86-64 ELF programs run beside the Windows ones, as on WSL 1: static or dynamically linked with glibc or musl, with files, pipes, copy-on-write `fork`, `execve`, signals, threads and `futex`. Busybox's shell runs pipelines and scripts exactly as on Linux.
+- **Linux programs.** x86-64 ELF programs run beside the Windows ones, as on WSL 1: static or dynamically linked with glibc or musl, with `fork`, signals, threads, terminals with job control, sockets, `epoll` and `inotify`. bash runs in **Linux Terminal**, and fainux's own X server draws GTK 3, GTK 4 and Qt 6 programs and Firefox for Linux on the same desktop.
 
 <Cards>
   <Card title="Get started" href="/docs/getting-started" description="Boot the release image in QEMU, or build the full demo." />

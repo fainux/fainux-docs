@@ -7,6 +7,8 @@ description: Boot, memory, processes, threads, waits and several processors.
 
 fainux is a UEFI application (`x86_64-unknown-uefi`, `no_std`). It takes the firmware's memory map, builds its own page tables and heap, and starts user mode. The boot files stay on the boot disk: the kernel drives the SATA (AHCI) port or the NVMe drive the firmware booted from and reads the FAT volume itself, so a file is read when a program uses it rather than copied into memory at boot.
 
+Installed on a disk, fainux starts as Windows does: the firmware reads only the kernel and the drivers it starts with from the EFI system partition, and once Microsoft's `stornvme.sys` runs, the kernel finds C:'s NTFS partition and mounts it, read and written. The registry, the security of files and Linux's changed files are kept there across restarts, and a lazy writer flushes every few seconds. See [Installed on a disk](/docs/getting-started#installed-on-a-disk).
+
 The kernel maps `KUSER_SHARED_DATA` at `0x7FFE0000`, as Windows does, and saves AVX state across thread switches with XSAVE.
 
 ## Processes
@@ -28,6 +30,12 @@ The kernel starts every processor the firmware reports (INIT and two SIPIs, thro
 The kernel is moving from one big lock to locks of its own: the scheduler, the heap, the handle tables, the physical frames and the address spaces have theirs. What needs only them runs without the big lock: preemption, `SwitchToThread`, `Sleep`, `WaitOnAddress`, `QueryPerformanceCounter`, event, mutex and semaphore operations, `VirtualAlloc` and `VirtualFree`, and demand-zero page faults.
 
 `tests/src/smpbench.c` measures it. On eight processors `QueryPerformanceCounter` and `SwitchToThread` go 7 times as fast as on one, and Quake's timedemo goes from 101 frames a second on one processor to 225 on four.
+
+## ACPI
+
+The kernel reads the firmware's ACPI tables and runs their AML with an interpreter of its own (`aml.rs`), doing at start what Windows' `acpi.sys` does and answering `_OSI` as Windows 11 does, so the firmware takes Windows' paths. Nothing the firmware wrote may stop the kernel: every error comes back as an error, and loops and calls are bounded. `tools/amltest` runs real firmware's tables through the same code on the host: a Lenovo desktop's 600 KB DSDT loads into 305 devices in 30 ms.
+
+That gives power-off (the S5 sleep state, after the disks have what was written), restart through the reset register, the fixed power button, and PCI interrupt routing from every bridge's `_PRT`. Not yet: sleep, the embedded controller (battery, lid, thermal zones) and general-purpose events; device interrupts are still polled.
 
 ## Time
 

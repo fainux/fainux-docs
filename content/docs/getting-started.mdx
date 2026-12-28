@@ -3,36 +3,38 @@ title: Get started
 description: Boot fainux in QEMU, from the release image or from source.
 ---
 
-There are two ways to run fainux. The **release** is small and can be given away; it has fainux's own programs only. The **demo** is built from source on your machine and adds Microsoft's files and third-party programs copied from your own Windows installation, for local use only.
+There are two ways to run fainux. The **release** can be given away: it has fainux's own programs and a few open-source ones, and nothing of Microsoft's. The **demo** is built from source on your machine and adds Microsoft's files and third-party programs copied from your own Windows installation, for local use only.
 
 ## The release image
 
-`bash tools/release.sh` makes `out/release/fainux-<version>-<commit>.zip`. It holds:
+`bash tools/release.sh` makes `out/release/fainux-<version>-<commit>.zip`, and `fainux-<version>-<commit>-sources.zip` with the source code that goes with it. The release holds:
 
-- `fainux.img`, a FAT32 disk with the kernel, fainux's DLLs and the desktop's programs, built afresh with MinGW from `tests/src`;
+- `fainux.img`, a FAT32 disk with the kernel, fainux's DLLs and C runtime, and the desktop's programs, built afresh from `tests/src`;
+- unmodified open-source programs that bring their C++ runtime with them: Chromium 159 (ungoogled-chromium), Notepad++ 8.9, SumatraPDF 3.6 and PuTTY 0.83, each downloaded from its project at a fixed version and checked against its SHA-256 (`FAINUX_RELEASE_APPS=0` leaves them out, for a release of about 4 MB);
 - `run-qemu.sh` (Linux, WSL, macOS) and `run-qemu.cmd` (QEMU for Windows) to boot it;
-- a README, the license and `THIRD-PARTY-NOTICES.txt`.
+- a README, the license and `THIRD-PARTY-NOTICES.txt`, with the programs' licenses.
 
 Unzip it and run the script for your system. You need QEMU for x86-64 with the OVMF UEFI firmware.
 
 <Callout>
-  Before making the image, `tools/redistcheck.py` checks every file on it. The release stops if a file is a copy of one in `native/`, was linked by Microsoft's linker, is signed, names another company in its version resource, or is a font other than fainux's own.
+  Before making the image, `tools/redistcheck.py` checks every file on it. The release stops if a file is a copy of one in `native/`, was linked by Microsoft's linker, is signed, names another company in its version resource, or is a font other than fainux's own, unless it is one of the open-source programs' files, each listed by `tools/release/apps.sh`.
 </Callout>
 
-The release has no Windows programs and none of Windows' fonts. gdi32 falls back to open fonts: Fira Sans for Segoe UI, Cascadia Code for Consolas, Material Icons at Segoe Fluent Icons' code points, and a subset of Noto Sans CJK SC linked to every text font for Chinese.
+The release has none of Windows' programs or fonts. gdi32 falls back to open fonts: Fira Sans for Segoe UI, Cascadia Code for Consolas, Material Icons at Segoe Fluent Icons' code points, and a subset of Noto Sans CJK SC linked to every text font for Chinese.
 
 ## The full demo, from source
 
 ### Requirements
 
-- QEMU for x86-64 and the OVMF firmware. On Ubuntu: `sudo apt install qemu-system-x86 ovmf`.
+- Windows with WSL 2: the scripts run from Git Bash and start QEMU in WSL.
+- QEMU and the OVMF firmware in WSL: `sudo apt install qemu-system-x86 ovmf` (`pulseaudio-utils` to set the volume, `ffmpeg` to record videos).
 - [Rust](https://rustup.rs/) with the extra targets:
 
   ```bash
   rustup target add x86_64-unknown-uefi x86_64-pc-windows-msvc i686-pc-windows-msvc
   ```
 
-- MinGW-w64 (`x86_64-w64-mingw32-gcc`) for the test programs, and `musl-tools` and `gcc` in WSL for the Linux ones.
+- MinGW-w64 (`x86_64-w64-mingw32-gcc`) for the test programs, and in WSL `sudo apt install musl-tools busybox-static gcc` for the Linux ones.
 
 ### Build and boot
 
@@ -44,11 +46,25 @@ The first run also builds the test programs. The scripts run from Git Bash and s
 
 `tools/fetch-native.sh`, which `demo.sh` runs when needed, copies Microsoft's files from your local Windows installation and downloads the open-source programs (Chocolate Doom, SumatraPDF, FFmpeg, QuakeSpasm, Mesa, Chromium, Godot, Blender, PowerShell and others), checking each against its SHA-256. None of them is in the repository.
 
+The larger programs are added only on request:
+
+| Variable | Effect |
+| --- | --- |
+| `FAINUX_VSCODE=1` | Add Visual Studio Code (needs about 3 GB of guest memory) |
+| `FAINUX_LIBREOFFICE=1` | Add LibreOffice Writer, Calc and Impress |
+| `FAINUX_BLENDER=1` | Add Blender |
+| `FAINUX_CPUS=N` | Number of processors (default 4) |
+| `FAINUX_KVM=0` | Run without KVM |
+| `FAINUX_NIC=vmxnet3` | A vmxnet3 card instead of virtio-net (`e1000e`, `igb`: an Intel 82574L, 82576) |
+| `FAINUX_BOOT_NVME=1` | Boot from an NVMe drive |
+
 ### Around the desktop
 
 A QEMU window opens and fainux boots straight into the desktop. Double-click the icons to start programs. The Windows key opens Start; Alt+Tab, snapping, Win+ shortcuts and Ctrl+Shift+Esc for Task Manager work as on Windows 11.
 
-The **Console** icon leads to a `C:\>` prompt. A few things to try there:
+**Linux Terminal** (the penguin) runs bash in a console window. The Linux programs on the desktop (XTerm, Mousepad, gedit, System Monitor, FeatherPad and Firefox, when WSL had them to copy) start fainux's X server on their own, and `xeyes &` from the terminal shows on the desktop too. Linux programs see Windows' drives as `/c`, `/d` ..., and File Explorer shows Linux's `/` as **Linux** (drive `Z:`).
+
+The **Console** icon leads to fainux's own `C:\>` prompt, where `help` lists the commands. A few things to try there:
 
 | Command | What it shows |
 | --- | --- |
@@ -67,10 +83,22 @@ The **Console** icon leads to a `C:\>` prompt. A few things to try there:
 - `bash tools/demo.sh --record out/demo.mp4` runs the script headless and records a video with sound.
 - `bash tools/run.sh tests/bin/hello.exe` boots one program with its output on the serial port.
 
+## In VMware
+
+`bash tools/vmware.sh` boots the demo in VMware Workstation: NVMe through Microsoft's `stornvme.sys`, the network through `vmxnet3.sys`, and the display through VMware's SVGA II, which the kernel drives itself, with the screen following the window's size as with VMware Tools.
+
 ## On a real PC
 
-`bash tools/mkusb.sh` puts the demo on a USB stick image, `out/usb.img`. Write it to a stick (Rufus in DD mode, or `dd`), turn Secure Boot off and boot from the stick.
+`bash tools/mkusb.sh` writes the demo to a USB stick image, `out/usb.img` (about 1.9 GB). Write it to a stick (Rufus in DD mode, or `dd`), turn Secure Boot off and boot from the stick.
 
-fainux then runs the stick, the keyboard and the mouse with Microsoft's own USB drivers. It picks the largest screen mode up to 1920×1200, writes its log to `\fainux\boot-log.txt` on the stick every three seconds, and leaves the PC's own disks alone.
+The keyboard, the mouse and the stick then run on Microsoft's USB drivers, and an Intel or Realtek Ethernet port on Windows' own driver, with DHCP at boot. The PC's own disks are left alone. The log is written to `\fainux\boot-log.txt` on the stick every three seconds, and `\fainux\screen.txt` (for example `1280x800`) picks the screen mode.
 
-`bash tools/vmware.sh` boots the same image in VMware Workstation, where the kernel drives VMware's SVGA II display itself and follows the size of VMware's window.
+## Installed on a disk
+
+fainux can lay out a blank disk itself, as Windows Setup does a clean one. At the Console prompt, `diskprep` lists the disks and `diskprep <n> /format` writes a GPT (an EFI system partition, a Microsoft reserved partition and a basic data partition), formats them FAT32 and NTFS as Windows' format does, and mounts both. It refuses the disk fainux started from or keeps C: on.
+
+`setup <n> /install` installs the running fainux on a disk, as Windows Setup and bcdboot do: it lays the disk out that way, copies C: to its NTFS volume, puts the kernel and the drivers it starts with on the EFI system partition, and adds a firmware boot entry "fainux", first in the boot order. On a disk of 4 GiB or more, the last quarter becomes an ext4 partition for Linux's `/`. Everything written to C: and to `/`, the registry included, is kept across restarts.
+
+<Callout type="warn">
+  Not yet: installing next to Windows on its disk, and C: on a SATA disk.
+</Callout>

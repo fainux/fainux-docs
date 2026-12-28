@@ -15,7 +15,7 @@ Everything on this page is the official build, copied from a Windows installatio
 | --- | --- |
 | **Notepad** | Menus, word wrap, the status bar, the Open and Save As dialogs, Find and Replace, Help > About. Needs x64 SEH, `.mui` resources, comctl32, comdlg32 and COM in-process servers. |
 | **cmd.exe** and **findstr** | In a console window drawn by fainux's own `conhost.exe`; history, Tab completion, child programs, redirection and pipes. |
-| **Registry Editor** | Browses and edits the kernel's single registry; changes are kept on D:. |
+| **Registry Editor** | Browses and edits the kernel's single registry; changes are kept on C: when fainux is installed, else on D:. |
 | **Character Map** | Every TrueType font in `C:\Windows\Fonts`, with gdi32 drawing anti-aliased outlines. |
 | **tar** | Creates, lists and extracts `.tar`, `.tgz` and `.zip` with Microsoft's libarchive. |
 | **curl** | HTTP and HTTPS, through fainux's own Schannel in Rust. |
@@ -24,15 +24,22 @@ Everything on this page is the official build, copied from a Windows installatio
 
 ## From Linux
 
-Linux programs run beside the Windows ones, from a root file system built from Ubuntu's packages by `tests/linux/build.sh`. Each prints the same under fainux as on Linux.
+Linux programs run beside the Windows ones, from root file systems built from Ubuntu's packages by `tests/linux/build.sh` (`linux.tar`, with `linux-gui.tar` and `linux-firefox.tar` laid over it). Each test prints the same under fainux as on Linux.
 
 | Program | Notes |
 | --- | --- |
-| **busybox `sh`** (ash) | Ubuntu's static busybox, with a link for each of its 276 programs. Pipelines, command substitution, subshells, background jobs, here-documents; `/bin/sh -i` at the console prompt runs it interactively. |
-| **`find`, `xargs`, `tar`, `gzip`, `awk`, `sed`, `sort`, `md5sum`** | From busybox, started by the shell through `fork`, `execve` and `wait4`. |
+| **Firefox** for Linux | Mozilla's own tarball, as it ships: its processes, HTTPS, pages in Chinese, the address bar with its suggestions. Draws in software and sends each frame to the X server; its sandbox runs without seccomp. Needed XKB, `fallocate`, `waitid` and the font collections of `C:\Windows\Fonts`. |
+| **gedit** and **Mousepad** (GTK 3) | Typing, menus, the file chooser; gedit draws its own header bar, and maximize, minimize and full screen work through the X server acting as a window manager. |
+| **GNOME System Monitor** (GTK 4, libadwaita) | Processors, memory, network and disks, every process, the file systems. Needed XInput2, `inotify`, `/proc` and `/sys` with real counters, and netlink's interface dumps. |
+| **FeatherPad** (Qt 6) and **Tk** | Through xkbcommon and RENDER; Tk Demo from All apps. |
+| **xterm**, **xeyes**, **xcalc** and the X tools | The core protocol; `xdpyinfo`, `xev`, `xprop` and `xwininfo` too. |
+| **bash**, **nano** and **vi** | In **Linux Terminal** on the desktop: bash in a console window on a pseudo-terminal, with line editing, completion, job control and full-screen programs. |
+| **busybox** (276 programs) | Pipelines, command substitution, subshells, background jobs, here-documents; `find`, `tar`, `gzip`, `awk`, `sed`; `ps`, `top`, `free` and `df` from `/proc`; `wget`, `nc` and `ip` on the network. |
 | **C programs with glibc and musl** | Static, static-pie and dynamically linked through glibc's and musl's own `ld.so`: `libm`, a library found through `$ORIGIN`, thread-local storage, plug-ins through `dlopen`. |
 | **pthreads** | Mutexes, condition variables, semaphores, barriers and timed waits, on `clone` and `futex`. |
 | **C++ with libstdc++** | Exceptions thrown through destructors, `std::thread`. |
+
+Linux programs and Windows programs share their files: Windows' drives are `/c`, `/d` ... for Linux programs, and Linux's `/` is drive `Z:` for Windows programs (File Explorer's **Linux**), so what one side writes the other reads at once.
 
 ## Large applications
 
@@ -63,13 +70,14 @@ Linux programs run beside the Windows ones, from a root file system built from U
 | **Python 3.10**, IDLE and turtle | Tk 8.6, with IDLE's two processes talking over 127.0.0.1. |
 | **WinUI 3** | The Windows App SDK's own compositor, drawing with Direct3D 11 on WARP into fainux's DirectComposition. |
 | **Direct3D 11** | Microsoft's `d3d11.dll`, `dxgi.dll` and WARP, unmodified; the frame read back is the same, to the byte, as on Windows. |
+| **Vulkan** and **DXVK** | The Khronos loader and Mesa's lavapipe: `vulkaninfo` finds Vulkan 1.4. DXVK 3.2.1 runs Direct3D 11 on it, drawing what WARP draws to the byte, about five times as fast. |
 
 ## Tools and installers
 
 | Program | Notes |
 | --- | --- |
 | **Process Explorer** | Loads its own kernel driver, `PROCEXP152.SYS`, and lists processes, DLLs and handles. |
-| **Process Monitor** | Its minifilter driver records file, registry, process and thread activity. |
+| **Process Monitor** | Its minifilter driver, `PROCMON26.SYS`, on fainux's filter manager, records file, registry, process and thread activity. |
 | **PuTTY** and **WinSCP** | SSH and SFTP to a server in WSL. |
 | **NSIS** and **Inno Setup** installers | Notepad++ and WinSCP install, register, create shortcuts and uninstall cleanly. |
 
@@ -78,7 +86,9 @@ Linux programs run beside the Windows ones, from a root file system built from U
 | Driver | Notes |
 | --- | --- |
 | `USBXHCI.SYS`, `USBHUB3.SYS`, HID, `USBSTOR.SYS` | Microsoft's USB stack on KMDF, with hot-plug, keyboards, mice and sticks. |
-| `stornvme.sys` | Microsoft's NVMe miniport on fainux's Storport; NTFS volumes read-only. |
+| `stornvme.sys` | Microsoft's NVMe miniport on fainux's Storport. NTFS volumes on it are read and written, and C: can be one. |
+| `e1i68x64.sys` | Intel's Ethernet driver (82574L, 82576, I210, I211, I219) through fainux's NDIS. |
+| `rt640x64.sys` | Realtek's Ethernet driver (RTL8111/8168, RTL8125) on NDIS and KMDF; it loads, but has yet to run on a real card. |
 | `vmxnet3.sys` | VMware's network card through fainux's NDIS. |
 | `viogpudo.sys` | Red Hat's WDDM display-only driver, through fainux's dxgkrnl. |
 | `viostor.sys` | Red Hat's Storport miniport for virtio disks; a FAT32 D: drive. |

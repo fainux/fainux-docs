@@ -10,10 +10,20 @@ python tools/oracle.py [--all] [-j N] [test ...]
 ```
 
 - **Only what a change can touch runs.** A test that passed is skipped while the kernel, the program and every DLL and driver its last log shows loaded are unchanged. A change to user32 runs the tests that load user32; a change to the kernel runs all of them. `--all` runs every test.
-- **In parallel.** Six run at once, each in a QEMU of its own; the whole suite takes under a minute.
+- **In parallel.** Six run at once, each in a QEMU of its own; the whole suite takes about a minute and a half.
+- **Either C runtime.** `--own-crt` runs the tests with fainux's own C runtime instead of Microsoft's from `native/`.
 - **No Internet needed.** The DNS server for `udptest` and the HTTPS servers for `tlstest` are local (`tools/testserver.py`, which the oracle starts). The TLS test's certificates come from a test root that can only sign names under `fainux.test`.
 
-The tests cover console output from MinGW, MSVC and Rust programs, C++ exceptions and threads, waits and locks, time zones, sockets, TLS handshakes and their errors, WASAPI, Direct3D 11 frames read back byte for byte, NTFS listings and checksums, .NET, 32-bit programs and Linux programs (whose native side runs in WSL).
+The tests cover console output from MinGW, MSVC and Rust programs, the C runtime, C++ exceptions and RTTI, threads, waits and locks, time zones, the GBK code page, sockets, TLS handshakes and their errors, WASAPI, Direct3D 11 frames read back byte for byte (through WARP and through DXVK), NTFS listings and checksums, security descriptors and tokens, accounts and UAC, services and `svchost`, out-of-process COM, .NET, 32-bit programs, and Linux programs: shells, threads, terminals, sockets, `epoll`, `inotify` and `/proc` (whose native side runs in WSL).
+
+## Disks and installation
+
+Four more checks run on Windows, as administrator, and have Windows' own chkdsk judge what fainux wrote:
+
+- `tools/ntfscheck.py` makes thousands of changes to an NTFS volume under fainux and on Windows and compares both listings line by line.
+- `tools/formatcheck.py` has fainux partition and format a blank NVMe drive and write files on it, restarts, and has Windows check and read both volumes.
+- `tools/installcheck.py` installs a test on a disk, changes C: and the registry, restarts, and checks every change survived.
+- `tools/setupcheck.py` runs `setup` onto a blank drive and starts the machine from that drive alone by the boot entry setup added; `vmware` does it in VMware Workstation, `novars` as on firmware whose variables cannot be written.
 
 ## Screenshots and recordings
 

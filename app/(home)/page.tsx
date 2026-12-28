@@ -177,7 +177,7 @@ export default function HomePage() {
       {/* Gallery */}
       <section className="frame">
         <Heading title={t.galleryTitle} />
-        <div className={`${cells} md:grid-cols-[1.6fr_1fr]`}>
+        <div className={`${cells} md:grid-cols-2`}>
           {t.gallery.map((g) => (
             <figure key={g.src} className="flex flex-col bg-fd-background p-4 md:p-6">
               <img
@@ -196,7 +196,7 @@ export default function HomePage() {
       <Rule />
 
       {/* Progress */}
-      <section className="frame">
+      <section id="how-far-along" className="frame scroll-mt-16">
         <Heading
           title={t.progressTitle}
           body={t.progressBody}

@@ -1,9 +1,9 @@
 ---
 title: Linux programs
-description: x86-64 ELF programs beside the Windows ones, through the Linux ABI, as on WSL 1.
+description: x86-64 ELF programs beside the Windows ones, through the Linux ABI as on WSL 1, and an X server of fainux's own.
 ---
 
-The same kernel runs x86-64 Linux ELF programs, unmodified, as WSL 1 does. A Linux process is an ordinary fainux process (address space, threads, scheduler, memory) whose system calls follow the Linux ABI. Windows and Linux programs run side by side on the same processors.
+The same kernel runs x86-64 Linux ELF programs, unmodified, as WSL 1 does. A Linux process is an ordinary fainux process (address space, threads, scheduler, memory) whose system calls follow the Linux ABI. Windows and Linux programs run side by side on the same processors, share the same files and the same network stack, and show their windows on the same desktop.
 
 ## Loading
 
@@ -13,26 +13,58 @@ A dynamically linked program gets the dynamic linker its `PT_INTERP` names mappe
 
 ## System calls
 
-The `syscall` instruction is the same for both worlds, so the entry checks a flag the scheduler sets for each processor from the thread it runs, and sends a Linux thread to `linux::dispatch`. The number is in `rax`, the arguments in `rdi, rsi, rdx, r10, r8, r9`, a negative errno comes back, and every register but `rax`, `rcx` and `r11` is kept, as glibc and musl expect. About 130 calls so far.
+The `syscall` instruction is the same for both worlds, so the entry checks a flag the scheduler sets for each processor from the thread it runs, and sends a Linux thread to `linux::dispatch`. The number is in `rax`, the arguments in `rdi, rsi, rdx, r10, r8, r9`, a negative errno comes back, and every register but `rax`, `rcx` and `r11` is kept, as glibc and musl expect. About 150 calls so far.
 
 ## Files
 
-`kernel/src/vfs.rs` is the file tree Linux programs see, kept in memory: the root file system from `linux.tar` on C: (Ubuntu's static busybox with a link for each of its programs, and glibc's and musl's dynamic linkers and libraries), C: itself under `/mnt/c`, `/dev/null`, `/dev/zero`, `/dev/urandom`, `/dev/tty` and `/proc/self/exe`. It keeps symbolic and hard links, modes, owners and times.
+`kernel/src/vfs.rs` is the file tree Linux programs see: the root file systems from `linux.tar` and the archives laid over it (Ubuntu's busybox, bash, nano, glibc's and musl's libraries, X programs, GTK, Qt, Firefox), `/dev`, and `/proc` and `/sys`. It keeps symbolic and hard links, modes, owners and times.
 
-Descriptors share open files across `dup` and `fork` as on Linux (files, directories, pipes, the console), with `getdents64`, `poll`, `sendfile`, `fcntl` and `O_CLOEXEC`.
+- **Windows' drives** are `/c`, `/d` ..., as WSL's DrvFs has them: Linux programs read, write, make, rename and delete files and folders there, and each side sees the other's changes at once. `/root`'s Desktop, Documents and Downloads are `C:\Users\user`'s.
+- **The other way**, Windows programs see the tree as drive `Z:` (File Explorer's **Linux**), the letter Wine gives the Unix root, so what one side writes the other reads at once.
+- **Kept across restarts.** On a disk Setup lays out, `/` is its own ext4 partition (`kernel/src/ext4.rs`), read and written in place. Without one, what changed in the tree is kept as a tar archive beside the saved registry and laid over the tree at the next boot, written so that a power cut mid-write keeps the last whole one. `/tmp` is never kept.
+- **Time.** Linux programs get Windows' time zone as a POSIX `TZ` string, so `date`, `ls -l` and the file dialogs show the times File Explorer shows.
 
-## Processes and signals
+Descriptors share open files across `dup` and `fork` as on Linux, with `getdents64`, `poll`, `sendfile`, `fcntl`, `O_CLOEXEC`, `memfd_create` with seals, and `statx`.
 
-`fork` shares the address space copy-on-write: both sides map the same frames read-only, and the first write to a page gives the writer its own copy. `execve` replaces the image (ELF programs and `#!` scripts), and `wait4` collects children. A Linux pid is its first thread's id.
+## Processes, signals and threads
 
-Signal handlers run on a Linux `rt_sigframe` (registers, mask and SSE state) and come back through `rt_sigreturn`. SIGCHLD reaches the parent, SIGPIPE ends a writer whose reader has gone, `kill` ends processes, and `sigsuspend` and `SA_RESTART` behave.
+`fork` shares the address space copy-on-write: both sides map the same frames read-only, and the first write to a page gives the writer its own copy. `execve` replaces the image (ELF programs and `#!` scripts), and `wait4` and `waitid` collect children. Signal handlers run on a Linux `rt_sigframe` (registers, mask and SSE state) and come back through `rt_sigreturn`.
 
-## Threads
+A Linux thread is a fainux thread of the same process. `clone` with `CLONE_THREAD` gives it its own stack, TLS and signal mask, and `futex` sleeps on the same address waits as `WaitOnAddress` (wait, wake, the bitset and requeue forms, `WAKE_OP`, timeouts on either clock).
 
-A Linux thread is a fainux thread of the same process. `clone` with `CLONE_THREAD` gives it its own stack, TLS and signal mask. `futex` sleeps on the same address waits as `WaitOnAddress` (wait, wake, the bitset and requeue forms, `WAKE_OP`, timeouts on either clock), and `set_tid_address` / `CLONE_CHILD_CLEARTID` wake `pthread_join` when a thread ends.
+## Terminals
+
+`kernel/src/tty.rs` has the console's terminal and pseudo-terminals (`/dev/ptmx` and `/dev/pts/N`), each with Linux's termios and line discipline: canonical lines with editing, echo, INTR, QUIT and SUSP sent to the foreground process group, raw reads, the window size and SIGWINCH. Processes have sessions, process groups and a controlling terminal, with job control as on Linux: SIGTTIN and SIGTTOU, stopping and continuing every thread of a process, and SIGHUP when a session leader exits.
+
+On the desktop, **Linux Terminal** runs `/bin/bash -l` in a console window, as WSL does. Its output goes through an xterm interpreter (scrolling regions, the alternate screen, 256 colors, the window title) into the cells conhost draws, and the keys become the bytes xterm sends, so bash's line editing and completion, nano and vi work there.
+
+## Sockets and events
+
+- **AF_UNIX** sockets are the kernel's own (`kernel/src/lsock.rs`): stream, datagram and seqpacket, named by a path or in the abstract namespace, with descriptors passed in `SCM_RIGHTS` messages and `SO_PEERCRED`.
+- **AF_INET** sockets, TCP and UDP, are the sockets ws2_32 uses, so glibc's resolver, bash's `/dev/tcp` and busybox's `wget` and `nc` reach the network.
+- **AF_NETLINK** answers the interface, address and route dumps, so `getifaddrs` and `ip addr`, `ip link` and `ip route` work.
+- **Event files** (`kernel/src/lev.rs`): `epoll` (level- and edge-triggered, one-shot, nested), `eventfd` and `timerfd`.
+- **inotify** reports what Linux programs change, and what Windows programs change through `Z:`, in the order and with the cookies Linux gives.
+- **`/proc` and `/sys`** (`kernel/src/lproc.rs`): a directory for each process (`stat`, `status`, `maps`, `fd/`, `task/` and the rest), the system's `cpuinfo`, `meminfo`, `stat` and `uptime`, and disk and network counters, so `ps`, `top`, `free`, `df` and GNOME System Monitor show real numbers.
+
+## The X server
+
+`xserver.exe` (`tests/src/xserver`) is an ordinary Win32 program that listens on `127.0.0.1:6000`, where Linux programs find it through `DISPLAY`. It speaks the core X11 protocol, every request, with BIG-REQUESTS, SHAPE, XC-MISC, XInputExtension 2, XKEYBOARD and RENDER, and is its own window manager: each top-level X window is a native window whose title, size, position and icon follow the X window's, with a taskbar button of its own.
+
+- Drawing is a software renderer into each top-level window's pixels: GC functions, wide lines, arcs, polygons, clipping, and shaped windows with per-pixel transparency.
+- **XInput2** is what GTK 4 will not start without, and GTK 3 and Qt 6 take it too.
+- **XKB** gives GTK and Qt their keymaps (a US keyboard's evdev keycodes, with Caps Lock and Num Lock).
+- **RENDER** is what Xft, cairo, Tk and Qt draw antialiased text and shapes with: every compositing operator and blend mode, gradients, trapezoids, glyph sets, and cursors with an alpha channel.
+- Client-side decorations work: gedit draws its own header bar, and the server maximizes, minimizes and makes full screen what GTK asks it to, as a window manager does.
+
+The X server runs on Windows itself too, where `tools/xwin` runs WSL's programs against it, posting input and printing the requests and errors.
+
+## Firefox for Linux
+
+Mozilla's own Firefox for Linux, the tarball as it ships, runs beside Windows' Chromium: its processes, HTTPS, pages in Chinese, the address bar with its suggestions, scrolling and typing. It draws in software and sends each frame with `PutImage`. It needed `fallocate`, `waitid`, `getpriority`, and seccomp answered as a kernel built without it, so its sandbox goes on without a filter. fontconfig also reads `C:\Windows\Fonts`, so Chinese, Japanese and Korean show in Microsoft YaHei.
 
 ## Tested against Linux
 
-Busybox's shell running pipelines, subshells, background jobs and `find`, `tar`, `gzip`, `awk` and more; C programs built with musl, musl static-pie and glibc; pthreads; dynamically linked C and C++ — each prints the same under fainux as on Linux. The [oracle](/docs/testing) runs their native side in WSL.
+Busybox's shell running pipelines, subshells, background jobs and `find`, `tar`, `gzip`, `awk` and more; C programs built with musl, musl static-pie and glibc; pthreads; dynamically linked C and C++; a session driven through a pseudo-terminal; sockets, `epoll`, `inotify` and `/proc`. Each prints the same under fainux as on Linux, and the [oracle](/docs/testing) runs their native side in WSL.
 
-Still to come: a terminal (termios, job control), sockets, and files kept on a disk.
+Not there yet: AF_INET6, `signalfd`, netlink events, D-Bus, sound, `ptrace`, namespaces and seccomp, GLX, and Wayland.

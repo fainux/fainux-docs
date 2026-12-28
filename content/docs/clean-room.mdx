@@ -16,12 +16,12 @@ It never uses leaked Windows source or decompiler output of Windows binaries. Co
 
 ## License
 
-fainux is licensed under the Apache License 2.0. The DejaVu fonts used by the kernel console keep their own license.
+fainux is licensed under the Apache License 2.0. Bundled fonts keep their own licenses: DejaVu for the kernel console, and in the release Fira Sans, Cascadia Code, a Noto Sans CJK SC subset and Material Icons.
 
 Crates built in keep theirs: gdi32 parses TrueType with [ttf-parser](https://github.com/harfbuzz/ttf-parser), and Schannel is built on rustls, rustls-rustcrypto and webpki-roots (Apache-2.0 or MIT; the root certificates under CDLA-Permissive-2.0). The release lists them all in `THIRD-PARTY-NOTICES.txt`, generated from `cargo metadata`.
 
 ## What is not redistributed
 
-Microsoft's files (Notepad, cmd, the USB drivers, the fonts in `C:\Windows\Fonts` and others) and third-party programs are never in the repository or the release. `tools/fetch-native.sh` copies them from your own Windows installation, or downloads open-source programs from their official sources, for local use only.
+Microsoft's files (Notepad, cmd, the USB, NVMe and network drivers, the fonts in `C:\Windows\Fonts` and others) are never in the repository or the release, and third-party programs are never in the repository. The release carries four open-source programs unmodified (Chromium, Notepad++, SumatraPDF and PuTTY) with their licenses, and the source of the GPL ones in its sources zip. `tools/fetch-native.sh` copies them from your own Windows installation, or downloads open-source programs from their official sources, for local use only.
 
 Windows is a trademark of Microsoft Corporation. fainux is not affiliated with or endorsed by Microsoft.
