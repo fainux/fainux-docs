@@ -12,6 +12,12 @@ export const site = {
   whatRuns: 'What runs',
   source: 'Source',
   desktopAlt: 'The fainux desktop, booted from the release image',
+  showcase: {
+    name: 'fainux',
+    est: 'Est 2026',
+    line: ['One kernel, two ABIs.', 'Windows and Linux programs.'],
+    button: 'Read the docs',
+  },
   stats: [
     { value: 'Unmodified', label: '.exe, .sys and ELF files from Windows, Linux and third parties' },
     { value: 'Rust', label: 'kernel, NT and Linux system calls, and the system DLLs' },

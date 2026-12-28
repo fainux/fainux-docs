@@ -2,27 +2,69 @@
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 
-/* The blue of the lotus on fainux's desktop. */
+/* Paper and ink: a warm off-white page with near-black type, and the blue of the lotus on
+   fainux's desktop as the one accent. */
 :root {
-  --color-fd-primary: oklch(0.52 0.19 262);
+  --color-fd-background: oklch(0.975 0.004 85);
+  --color-fd-foreground: oklch(0.24 0.012 270);
+  --color-fd-muted: oklch(0.94 0.005 85);
+  --color-fd-muted-foreground: oklch(0.47 0.012 270);
+  --color-fd-popover: oklch(0.985 0.003 85);
+  --color-fd-popover-foreground: oklch(0.24 0.012 270);
+  --color-fd-card: oklch(0.985 0.003 85);
+  --color-fd-card-foreground: oklch(0.24 0.012 270);
+  --color-fd-border: oklch(0.86 0.006 85);
+  --color-fd-secondary: oklch(0.95 0.005 85);
+  --color-fd-secondary-foreground: oklch(0.24 0.012 270);
+  --color-fd-accent: oklch(0.92 0.008 85);
+  --color-fd-accent-foreground: oklch(0.2 0.012 270);
+  --color-fd-primary: oklch(0.5 0.17 262);
   --color-fd-primary-foreground: oklch(0.99 0 0);
-  --color-fd-ring: oklch(0.52 0.19 262);
+  --color-fd-ring: oklch(0.5 0.17 262);
+  --grid-line: oklch(0.5 0.01 270 / 0.07);
+  --key-bg: oklch(0.95 0.03 255);
+  --key-border: oklch(0.8 0.07 258);
 }
 
 .dark {
-  --color-fd-primary: oklch(0.72 0.14 252);
+  --color-fd-background: oklch(0.17 0.004 270);
+  --color-fd-foreground: oklch(0.9 0.006 85);
+  --color-fd-muted: oklch(0.21 0.005 270);
+  --color-fd-muted-foreground: oklch(0.68 0.01 270);
+  --color-fd-popover: oklch(0.2 0.005 270);
+  --color-fd-popover-foreground: oklch(0.9 0.006 85);
+  --color-fd-card: oklch(0.19 0.005 270);
+  --color-fd-card-foreground: oklch(0.9 0.006 85);
+  --color-fd-border: oklch(0.3 0.006 270);
+  --color-fd-secondary: oklch(0.22 0.005 270);
+  --color-fd-secondary-foreground: oklch(0.9 0.006 85);
+  --color-fd-accent: oklch(0.26 0.006 270);
+  --color-fd-accent-foreground: oklch(0.95 0.004 85);
+  --color-fd-primary: oklch(0.74 0.12 252);
   --color-fd-primary-foreground: oklch(0.18 0.03 262);
-  --color-fd-ring: oklch(0.72 0.14 252);
+  --color-fd-ring: oklch(0.74 0.12 252);
+  --grid-line: oklch(0.8 0.01 270 / 0.06);
+  --key-bg: oklch(0.27 0.05 260);
+  --key-border: oklch(0.45 0.09 258);
 }
 
 @theme inline {
   --font-sans:
-    var(--font-inter), ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, "Cascadia Code", Consolas, monospace;
+    var(--font-plex-sans), ui-sans-serif, system-ui, "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --font-serif: var(--font-plex-serif), ui-serif, Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Code", Consolas, monospace;
 }
 
 html {
   scrollbar-gutter: stable;
+  /* The home page's column: the whole width on phones, with graph paper either side above them. */
+  --frame-w: 100%;
+}
+
+@media (min-width: 768px) {
+  html {
+    --frame-w: min(72rem, 100% - 4rem);
+  }
 }
 
 html > body[data-scroll-locked] {
@@ -30,27 +72,80 @@ html > body[data-scroll-locked] {
   --removed-body-scroll-bar-size: 0px !important;
 }
 
-.hero-glow {
-  background:
-    radial-gradient(60rem 30rem at 85% -10%, oklch(0.75 0.12 250 / 0.28), transparent 70%),
-    radial-gradient(40rem 24rem at 0% 0%, oklch(0.8 0.08 220 / 0.18), transparent 70%);
+/* Headings in serif, on the home page and in the docs. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+  }
 }
 
-.dark .hero-glow {
-  background:
-    radial-gradient(60rem 30rem at 85% -10%, oklch(0.45 0.15 260 / 0.35), transparent 70%),
-    radial-gradient(40rem 24rem at 0% 0%, oklch(0.4 0.1 220 / 0.25), transparent 70%);
+@layer components {
+  /* Graph paper behind the page. */
+  .paper-grid {
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+
+  /* The column every section sits in: ruled left and right. */
+  .frame {
+    position: relative;
+    margin-inline: auto;
+    width: var(--frame-w);
+    border-inline: 1px solid var(--color-fd-border);
+    background: var(--color-fd-background);
+  }
+
+  /* The column's width without its rules, for what lines up with it. */
+  .rail {
+    position: relative;
+    margin-inline: auto;
+    width: var(--frame-w);
+  }
+
+  /* A small diamond where a rule crosses the column's edges. */
+  .rivet {
+    position: absolute;
+    top: -4px;
+    width: 7px;
+    height: 7px;
+    rotate: 45deg;
+    border: 1px solid var(--color-fd-border);
+    background: var(--color-fd-background);
+  }
+
+  /* A keyboard key next to a button's label. */
+  .key {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.35rem;
+    height: 1.35rem;
+    padding-inline: 0.25rem;
+    border: 1px solid var(--color-fd-border);
+    border-radius: 3px;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    line-height: 1;
+    color: var(--color-fd-muted-foreground);
+  }
 }
 
-.lotus-text {
-  background: linear-gradient(100deg, oklch(0.62 0.16 245), oklch(0.45 0.21 265));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+/* The home page's navigation bar lines up with the column below it. */
+#nd-home-layout #nd-nav nav > div {
+  max-width: var(--frame-w);
+  border-inline: 1px solid var(--color-fd-border);
 }
 
-.dark .lotus-text {
-  background: linear-gradient(100deg, oklch(0.82 0.1 235), oklch(0.66 0.17 262));
-  -webkit-background-clip: text;
-  background-clip: text;
+#nd-home-layout #nd-nav nav li a {
+  font-family: var(--font-mono);
+}
+
+/* Square corners, as everywhere else on the page. */
+#nd-home-layout #nd-nav :is(button, [data-theme-toggle]),
+#nd-home-layout #nd-nav button kbd {
+  border-radius: 4px;
 }
