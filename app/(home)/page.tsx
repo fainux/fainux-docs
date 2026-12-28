@@ -140,6 +140,55 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Progress */}
+      <section className="border-t bg-fd-muted/30">
+        <div className="mx-auto w-full max-w-6xl px-6 py-20">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">{t.progressTitle}</h2>
+              <p className="mt-2 max-w-2xl text-fd-muted-foreground">{t.progressBody}</p>
+            </div>
+            <a href={`${projectUrl}#how-far-along`} className="text-sm font-medium text-fd-primary hover:underline">
+              {t.progressDetails} →
+            </a>
+          </div>
+          <div className="mt-10 grid gap-6 lg:grid-cols-3">
+            {t.progress.map((g) => (
+              <div key={g.title} className="flex flex-col rounded-xl border bg-fd-card p-6">
+                <div className="flex items-baseline justify-between gap-4">
+                  <h3 className="text-lg font-semibold">{g.title}</h3>
+                  {g.total !== null && (
+                    <span className="text-3xl font-semibold tracking-tight tabular-nums">
+                      ~{g.total}
+                      <span className="text-lg text-fd-muted-foreground">%</span>
+                    </span>
+                  )}
+                </div>
+                {g.total !== null && (
+                  <div className="mt-3 h-2 overflow-hidden rounded-full bg-fd-muted-foreground/15">
+                    <div className="h-full rounded-full bg-fd-primary" style={{ width: `${g.total}%` }} />
+                  </div>
+                )}
+                <p className="mt-3 text-sm text-fd-muted-foreground">{g.note}</p>
+                <ul className="mt-6 space-y-3">
+                  {g.rows.map(([label, pct]) => (
+                    <li key={label}>
+                      <div className="flex justify-between gap-4 text-sm">
+                        <span>{label}</span>
+                        <span className="font-mono text-xs text-fd-muted-foreground tabular-nums">{pct}%</span>
+                      </div>
+                      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-fd-muted-foreground/15">
+                        <div className="h-full rounded-full bg-fd-primary/70" style={{ width: `${pct}%` }} />
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* Call to action */}
       <section className="hero-glow border-t">
         <div className="mx-auto flex w-full max-w-6xl flex-col items-start gap-6 px-6 py-20 md:flex-row md:items-center md:justify-between">
