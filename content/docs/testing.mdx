@@ -16,6 +16,8 @@ python tools/oracle.py [--all] [-j N] [test ...]
 
 The tests cover console output from MinGW, MSVC and Rust programs, the C runtime, C++ exceptions and RTTI, threads, waits and locks, time zones, the GBK code page, sockets, TLS handshakes and their errors, WASAPI, Direct3D 11 frames read back byte for byte (through WARP and through DXVK), NTFS listings and checksums, security descriptors and tokens, accounts and UAC, services and `svchost`, out-of-process COM, .NET, 32-bit programs, and Linux programs: shells, threads, terminals, sockets, `epoll`, `inotify` and `/proc` (whose native side runs in WSL).
 
+Tests fainux's authors did not write, Wine's conformance tests and the Linux Test Project, are on [Conformance](/docs/conformance), with what still fails.
+
 ## Disks and installation
 
 Four more checks run on Windows, as administrator, and have Windows' own chkdsk judge what fainux wrote:

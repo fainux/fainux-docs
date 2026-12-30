@@ -17,6 +17,7 @@
       "!out",
       "!.preview",
       "!public",
+      "!lib/conformance.json",
       "!next-env.d.ts"
     ]
   },

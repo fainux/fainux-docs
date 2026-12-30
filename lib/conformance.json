@@ -1,0 +1,144 @@
+{
+ "suites": {
+  "wine64": {
+   "date": "2026-12-30",
+   "commit": "bf0833a",
+   "build": "4b6832c74120",
+   "units": 874,
+   "passed": 134,
+   "win11": 638,
+   "passedOfWin11": 90,
+   "wineOfWin11": 551,
+   "byStatus": {
+    "crash": 532,
+    "fail": 87,
+    "lost": 4,
+    "pass": 134,
+    "skip": 107,
+    "timeout": 10
+   }
+  },
+  "wine32": {
+   "date": "2026-12-30",
+   "commit": "bf0833a",
+   "build": "4b6832c74120",
+   "units": 889,
+   "passed": 141,
+   "win11": 651,
+   "passedOfWin11": 89,
+   "wineOfWin11": 560,
+   "byStatus": {
+    "crash": 537,
+    "fail": 80,
+    "garbled": 1,
+    "lost": 3,
+    "pass": 141,
+    "skip": 117,
+    "timeout": 10
+   }
+  },
+  "ltp": {
+   "date": "2026-12-30",
+   "commit": "bf0833a",
+   "tests": 1539,
+   "passed": 865,
+   "linux": 808,
+   "passedOfLinux": 669,
+   "byStatus": {
+    "broken": 233,
+    "conf": 348,
+    "fail": 92,
+    "pass": 865,
+    "timeout": 1
+   }
+  }
+ },
+ "history": [
+  {
+   "date": "2026-12-29",
+   "commit": "6fac627",
+   "ltp": [
+    247,
+    575,
+    "6fac627"
+   ],
+   "wine64": [
+    90,
+    638,
+    "ec34cd5"
+   ],
+   "wine32": [
+    87,
+    651,
+    "ec34cd5"
+   ],
+   "note": "LTP's first count missed the tests that print results in its old format"
+  },
+  {
+   "date": "2026-12-30",
+   "commit": "a99cd26",
+   "ltp": [
+    519,
+    808,
+    "a99cd26"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "commit": "b835204",
+   "ltp": [
+    523,
+    808,
+    "b835204"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "commit": "b0441d9",
+   "ltp": [
+    579,
+    808,
+    "b0441d9"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "commit": "0ed02d3",
+   "wine64": [
+    90,
+    638,
+    "ec34cd5"
+   ],
+   "wine32": [
+    87,
+    651,
+    "ec34cd5"
+   ],
+   "ltp": [
+    590,
+    808,
+    "0ed02d3"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "commit": "bf0833a",
+   "wine64": [
+    90,
+    638,
+    "bf0833a"
+   ],
+   "wine32": [
+    89,
+    651,
+    "bf0833a"
+   ],
+   "ltp": [
+    669,
+    808,
+    "bf0833a"
+   ]
+  }
+ ],
+ "generated": "2026-12-30"
+}
