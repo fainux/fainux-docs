@@ -25,11 +25,12 @@ export const wishlist = {
   badge: 'Low-hanging fruit, picked in the open',
   heroTitle: ['Windows never got round to these.', 'fainux can.'],
   heroBody:
-    'Some things Windows users have wanted for twenty years are not hard; they just never shipped. fainux owns everything from the kernel to the taskbar, so nothing stands between a good idea and the code. Some wishes are granted already. The rest are up for grabs: pick a fruit, send a pull request, and it is yours.',
+    'Things Windows users have wanted for twenty years that never shipped. fainux owns everything from the kernel to the taskbar, so nothing stands in the way: pick a fruit, send a pull request, and it is yours.',
   claim: 'Claim it',
   suggest: 'Suggest a wish',
   howTo: 'How to take part',
   counts: { granted: 'granted', partly: 'partly there', open: 'up for grabs' },
+  treeNote: 'Every wish is a fruit, at the height it hangs: green ones are picked. Click one to read it.',
 
   status: { granted: 'Granted', partly: 'Partly there', open: 'Up for grabs' },
   onWindows: 'On Windows',

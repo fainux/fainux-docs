@@ -4,20 +4,24 @@ description: Tests fainux's authors did not write, judged by what real Windows a
 full: true
 ---
 
-fainux's own [compatibility tests](/docs/testing) compare its output with Windows' for programs written for it. Two outside suites measure it too, run as black boxes (their output is read, never their source):
-
-- **[Wine's conformance tests](https://gitlab.winehq.org/wine/wine/-/wikis/Conformance-Tests)** (winetest), thousands of checks of the Windows API in about 900 units, 64-bit and 32-bit. What Windows 11 answers is Wine's own record of the same build on Windows 11 machines ([test.winehq.org](https://test.winehq.org)): a unit Windows 11 fails is not counted against fainux.
-- **[The Linux Test Project](https://github.com/linux-test-project/ltp)**'s system call tests (`runtest/syscalls`), each run as root under fainux and as nobody natively in WSL 2: the tests Linux passes there are the ones fainux should pass.
+Besides fainux's own [compatibility tests](/docs/testing), two outside suites measure it, run as black boxes. Each counts only what the real system passes.
 
 <ConformanceSummary />
 
+| Suite | Judged against | What |
+| --- | --- | --- |
+| **[Wine's conformance tests](https://gitlab.winehq.org/wine/wine/-/wikis/Conformance-Tests)** | Windows 11, from Wine's own record ([test.winehq.org](https://test.winehq.org)) | thousands of checks of the Windows API in about 900 units, 64-bit and 32-bit |
+| **[The Linux Test Project](https://github.com/linux-test-project/ltp)** | Linux, run natively in WSL 2 as nobody | the system call tests (`runtest/syscalls`), run as root under fainux |
+
 ## To do
 
-Every unit and test of the last run, with why it failed: the missing function it called, where it crashed, its first failed check (`TFAIL`, `TBROK`). The list starts at what the real system passes and fainux does not; **Missing functions** ranks what Wine's tests need by how many units it would unblock.
+Every unit and test of the last run, with why it failed. It opens on what the real system passes and fainux does not; **Missing functions** ranks what Wine's tests need by how many units each would unblock.
 
 <ConformanceTable />
 
 ## History
+
+<ConformanceTrend />
 
 Each row is an export of the results, at the commit of fainux then; a suite not run again since the row before is shown faded.
 

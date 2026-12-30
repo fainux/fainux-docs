@@ -7,7 +7,7 @@ export const site = {
   badge: 'Early feasibility probe · started December 2026',
   heroTitle: ['Windows and Linux programs,', 'on one OS written from scratch.'],
   heroBody:
-    'fainux is an x64 operating system in Rust that aims to be binary-compatible with both Windows and Linux. It boots on UEFI or installs to a disk, signs you in to a desktop of its own, and runs unmodified .exe programs, unmodified .sys drivers and unmodified Linux ELF programs, side by side. The kernel, both system call layers, the system DLLs, the desktop and the X server are all its own: it is not built on the Linux kernel or Wine.',
+    'An x64 operating system written from scratch in Rust. Unmodified Windows programs, Windows drivers and Linux programs run side by side, on neither the Linux kernel nor Wine.',
   getStarted: 'Get started',
   whatRuns: 'What runs',
   source: 'Source',
@@ -18,34 +18,39 @@ export const site = {
     line: ['One OS, two ABIs.', 'Windows and Linux programs.'],
     button: 'Read the docs',
   },
-  stats: [
-    { value: 'Unmodified', label: '.exe, .sys and ELF files from Windows, Linux and third parties' },
-    { value: 'Rust', label: 'kernel, NT and Linux system calls, and the system DLLs' },
-    {
-      value: 'x64 · x86 · ELF',
-      label: '64-bit and 32-bit (WoW64) Windows programs, static and dynamic Linux programs',
-    },
-    { value: 'SMP', label: 'threads on every processor, preempted by the APIC timer' },
-  ],
+  stats: {
+    formats: ['binary formats', '.exe · .sys · ELF'],
+    programs: ['programs, unmodified', 'from Windows 11, Linux and third parties'],
+    drivers: ['Windows drivers', 'Microsoft’s, Intel’s, Realtek’s, Red Hat’s…'],
+    ltp: ['of LTP’s system call tests', 'of those Linux itself passes'],
+  },
   pillarsTitle: 'Four ideas behind it',
   pillars: [
     {
+      icon: 'window',
       title: 'Binary-compatible with NT',
-      body: 'A PE loader, NT system calls behind ntdll.dll, and kernel32, user32, gdi32 and friends rewritten in Rust. Programs built with MSVC, MinGW or Rust print exactly what they print on Windows.',
+      line: 'Programs built with MSVC, MinGW or Rust print exactly what they print on Windows.',
+      chips: ['PE loader', 'ntdll', 'kernel32', 'user32', 'gdi32', 'COM'],
     },
     {
+      icon: 'terminal',
       title: 'Linux programs beside them',
-      body: 'The same kernel speaks the Linux x86-64 ABI, as WSL 1 does: glibc’s and musl’s ld.so, fork, signals, futexes, terminals, sockets, epoll and inotify. An X server of fainux’s own draws GTK, Qt and Firefox for Linux on the same desktop.',
+      line: 'The same kernel speaks the Linux x86-64 ABI, as WSL 1 does, with an X server of its own.',
+      chips: ['glibc · musl', 'fork', 'signals', 'epoll', 'X11', 'GTK · Qt'],
     },
     {
+      icon: 'chip',
       title: 'Real Windows drivers',
-      body: 'An I/O manager, Plug and Play, KMDF, Storport, NDIS and a small dxgkrnl laid out like Windows’, so Microsoft’s USB and NVMe drivers, Intel’s and Realtek’s Ethernet drivers and Red Hat’s virtio drivers load unmodified.',
+      line: 'A driver model laid out like Windows’, so vendors’ .sys files load as they ship.',
+      chips: ['I/O manager', 'PnP', 'KMDF', 'Storport', 'NDIS', 'dxgkrnl'],
     },
     {
-      title: 'Checked against Windows and Linux',
-      body: 'An oracle runs every test under fainux and natively (Linux programs in WSL) and compares the output character by character. Written clean-room: from public documentation, SDK and WDK headers and black-box comparison.',
+      icon: 'scales',
+      title: 'Checked against the real thing',
+      line: 'Every test runs under fainux and natively, and the output is compared character by character.',
+      chips: ['clean-room', 'SDK headers', 'black-box', 'oracle'],
     },
-  ],
+  ] as { icon: string; title: string; line: string; chips: string[] }[],
   archTitle: 'How it is built',
   archBody:
     'Windows programs call fainux’s own system DLLs, Linux programs bring their own libraries, and both make system calls into one kernel, Fasbin, which also hosts unmodified Windows drivers.',
@@ -54,10 +59,12 @@ export const site = {
   appsBody: 'Official builds, copied or downloaded as they are, with no patches to the programs.',
   appGroups: [
     {
+      icon: 'window',
       title: 'From Windows 11',
       items: ['Notepad', 'cmd.exe', 'Registry Editor', 'Character Map', 'tar', 'curl', 'winver'],
     },
     {
+      icon: 'terminal',
       title: 'From Linux',
       items: [
         'Firefox',
@@ -69,11 +76,17 @@ export const site = {
       ],
     },
     {
+      icon: 'layers',
       title: 'Big applications',
       items: ['Chromium', 'Visual Studio Code', 'LibreOffice', 'Blender', 'Godot editor', 'Notepad++'],
     },
-    { title: 'Games and media', items: ['Quake (OpenGL)', 'Chocolate Doom', 'ffplay', 'SumatraPDF', 'NetSurf'] },
     {
+      icon: 'gamepad',
+      title: 'Games and media',
+      items: ['Quake (OpenGL)', 'Chocolate Doom', 'ffplay', 'SumatraPDF', 'NetSurf'],
+    },
+    {
+      icon: 'cube',
       title: 'Runtimes and UI stacks',
       items: [
         '.NET 8 · PowerShell 7',
@@ -85,6 +98,7 @@ export const site = {
       ],
     },
     {
+      icon: 'wrench',
       title: 'Tools and installers',
       items: ['Process Explorer', 'Process Monitor', 'PuTTY', 'WinSCP', 'NSIS and Inno Setup'],
     },
@@ -94,40 +108,49 @@ export const site = {
   gallery: [
     {
       src: 'firefox.webp',
+      title: 'Firefox for Linux',
       alt: 'Firefox for Linux on fainux, showing fainux.org',
       caption: 'Mozilla’s Firefox for Linux, unmodified, drawn by fainux’s own X server, with its own taskbar button.',
     },
     {
       src: 'gnome.webp',
+      title: 'GTK 3 and GTK 4',
       alt: 'gedit and GNOME System Monitor on fainux',
       caption: 'GNOME’s gedit (GTK 3) and System Monitor (GTK 4), its numbers from fainux’s /proc and /sys.',
     },
     {
       src: 'blender.webp',
+      title: 'Blender 5.3',
       alt: 'Blender 5.3 on fainux',
       caption: 'Blender 5.3, Cycles rendering in the viewport on four processors, through Mesa’s llvmpipe.',
     },
     {
       src: 'quake.webp',
+      title: 'QuakeSpasm',
       alt: 'QuakeSpasm on fainux',
       caption: 'QuakeSpasm on OpenGL with no GPU: 225 frames a second on four processors.',
     },
   ],
   driversTitle: 'Drivers that load as they are',
   drivers: [
-    ['USBXHCI.SYS · USBHUB3.SYS · USBSTOR.SYS', 'Microsoft’s USB stack, with hot-plug, keyboards, mice and sticks'],
-    ['stornvme.sys', 'Microsoft’s NVMe miniport on fainux’s Storport, with NTFS read and written'],
-    [
-      'e1i68x64.sys · rt640x64.sys · vmxnet3.sys',
-      'Intel’s, Realtek’s and VMware’s Ethernet drivers through fainux’s NDIS',
-    ],
-    ['viogpudo.sys · viostor.sys', 'Red Hat’s virtio display and disk drivers'],
-    ['PROCEXP152.SYS · PROCMON26.SYS', 'Process Explorer’s and Process Monitor’s own kernel drivers'],
-    ['null.sys · beep.sys', 'the first two, and still in the demo'],
+    { vendor: 'Microsoft', what: 'USB, with hot-plug', files: ['USBXHCI.SYS', 'USBHUB3.SYS', 'USBSTOR.SYS'] },
+    { vendor: 'Microsoft', what: 'NVMe, with NTFS read and written', files: ['stornvme.sys'] },
+    {
+      vendor: 'Intel · Realtek · VMware',
+      what: 'Ethernet, through NDIS',
+      files: ['e1i68x64.sys', 'rt640x64.sys', 'vmxnet3.sys'],
+    },
+    { vendor: 'Red Hat', what: 'virtio display and disk', files: ['viogpudo.sys', 'viostor.sys'] },
+    {
+      vendor: 'Sysinternals',
+      what: 'Process Explorer’s and Process Monitor’s own',
+      files: ['PROCEXP152.SYS', 'PROCMON26.SYS'],
+    },
+    { vendor: 'Microsoft', what: 'The first two, still in the demo', files: ['null.sys', 'beep.sys'] },
   ],
   progressTitle: 'How far along',
   progressBody:
-    'How much of what most mainstream programs need is there, as of 2026-12-29. Estimates, not measurements: each area is weighted by how often programs use what is in it.',
+    'How much of what mainstream programs need is there, as of 2026-12-29: estimates, each area weighted by how often programs use it.',
   progressDetails: 'What each number covers',
   progress: [
     {
@@ -179,6 +202,9 @@ export const site = {
       ],
     },
   ] as { title: string; total: number | null; note: string; rows: [string, number][] }[],
+  conformanceTitle: 'Measured against the real thing',
+  conformanceBody: 'Test suites fainux’s authors did not write, judged by what real Linux and Windows 11 pass.',
+  conformanceMore: 'Every test and why it fails',
   ctaTitle: 'Boot it yourself',
   ctaBody: 'The release is a small zip with a disk image and scripts for QEMU on Linux, WSL, macOS and Windows.',
   ctaButton: 'Try it',
