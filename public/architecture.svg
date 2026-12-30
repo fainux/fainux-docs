@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 860" width="1040" height="860" role="img" aria-label="The architecture of fainux: Windows and Linux programs on the Fasbin kernel">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#3b5bdb"/></marker></defs>
+<rect width="1040" height="860" fill="#faf9f6"/>
+<text x="24" y="30" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#676a76" text-anchor="start">USER MODE</text>
+<rect x="24" y="44" width="380" height="132" rx="8" fill="#eaf1ff" stroke="#8fb0ea" stroke-width="1.2"/>
+<text x="40" y="70" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#2b2d37" text-anchor="start">Windows programs (.exe)</text>
+<text x="40" y="90" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start" font-style="italic">unmodified · x64, and x86 through WoW64</text>
+<text x="40" y="112" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">Chromium · VS Code · LibreOffice · Blender</text>
+<text x="40" y="131" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">Windows 11's Notepad, cmd, regedit · PowerShell 7</text>
+<text x="40" y="150" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">Process Explorer · Notepad++ · PuTTY · Quake</text>
+<rect x="420" y="44" width="210" height="132" rx="8" fill="#e9f6ed" stroke="#86bf98" stroke-width="1.2"/>
+<text x="436" y="70" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#2b2d37" text-anchor="start">fainux's own programs</text>
+<text x="436" y="90" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start" font-style="italic">Win32, written for fainux</text>
+<text x="436" y="112" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">Start · taskbar · Explorer</text>
+<text x="436" y="131" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">Task Manager · Settings</text>
+<text x="436" y="150" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">services · xserver.exe</text>
+<rect x="686" y="44" width="330" height="132" rx="8" fill="#fff3e0" stroke="#e2b36e" stroke-width="1.2"/>
+<text x="702" y="70" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#2b2d37" text-anchor="start">Linux programs (ELF)</text>
+<text x="702" y="90" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start" font-style="italic">unmodified · static and dynamic</text>
+<text x="702" y="112" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">bash · busybox · apt · Firefox</text>
+<text x="702" y="131" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">gedit · System Monitor (GTK)</text>
+<text x="702" y="150" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">FeatherPad (Qt 6) · Tk · xterm</text>
+<path d="M686 150 C668 150 652 150 634 150" fill="none" stroke="#3b5bdb" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text x="658" y="142" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#3b5bdb" text-anchor="middle">X11</text>
+<rect x="24" y="190" width="606" height="92" rx="8" fill="#eaf1ff" stroke="#8fb0ea" stroke-width="1.2"/>
+<text x="40" y="216" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#2b2d37" text-anchor="start">System DLLs, written in Rust</text>
+<text x="40" y="236" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">ntdll · kernel32 · user32 · gdi32 · win32u · comctl32 · shell32 · ole32</text>
+<text x="40" y="255" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">dwrite · ws2_32 · Schannel · ucrtbase · gdiplus · … (64-bit and 32-bit)</text>
+<rect x="686" y="190" width="330" height="92" rx="8" fill="#fff3e0" stroke="#e2b36e" stroke-width="1.2"/>
+<text x="702" y="216" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#2b2d37" text-anchor="start">Their own libraries</text>
+<text x="702" y="236" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">glibc or musl and its ld.so,</text>
+<text x="702" y="255" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">from the distribution, unmodified</text>
+<line x1="24" y1="318" x2="1016" y2="318" stroke="#c9c6bf" stroke-width="1" stroke-dasharray="6 5"/>
+<line x1="327" y1="282" x2="327" y2="360" stroke="#3b5bdb" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="337" y="312" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#3b5bdb" text-anchor="start">NT system calls</text>
+<line x1="851" y1="282" x2="851" y2="360" stroke="#3b5bdb" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="861" y="312" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#3b5bdb" text-anchor="start">Linux system calls</text>
+<text x="24" y="338" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#676a76" text-anchor="start">KERNEL MODE</text>
+<rect x="24" y="350" width="992" height="318" rx="10" fill="#e9eefc" stroke="#3b5bdb" stroke-width="2"/>
+<text x="40" y="386" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="700" fill="#3b5bdb" text-anchor="start">Fasbin</text>
+<text x="132" y="386" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#676a76" text-anchor="start">the fainux kernel · Rust, no_std, x86_64-unknown-uefi</text>
+<rect x="40" y="400" width="472" height="52" rx="6" fill="#ffffff" stroke="#3b5bdb" stroke-width="1.4"/>
+<text x="54" y="422" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2b2d37" text-anchor="start">NT system call layer</text>
+<text x="54" y="441" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start">Windows' system calls, as ntdll makes them</text>
+<rect x="528" y="400" width="472" height="52" rx="6" fill="#ffffff" stroke="#3b5bdb" stroke-width="1.4"/>
+<text x="542" y="422" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2b2d37" text-anchor="start">Linux system call layer</text>
+<text x="542" y="441" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start">the x86-64 Linux ABI, as under WSL 1</text>
+<rect x="40" y="466" width="312" height="52" rx="6" fill="#ffffff" stroke="#c3cdea" stroke-width="1"/>
+<text x="54" y="488" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2b2d37" text-anchor="start">Processes · threads · SMP</text>
+<text x="54" y="507" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start">objects, handles, waits, scheduler</text>
+<rect x="364" y="466" width="312" height="52" rx="6" fill="#ffffff" stroke="#c3cdea" stroke-width="1"/>
+<text x="378" y="488" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2b2d37" text-anchor="start">Memory</text>
+<text x="378" y="507" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start">page tables, sections, copy-on-write, mmap</text>
+<rect x="688" y="466" width="312" height="52" rx="6" fill="#ffffff" stroke="#c3cdea" stroke-width="1"/>
+<text x="702" y="488" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2b2d37" text-anchor="start">Registry · security</text>
+<text x="702" y="507" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start">tokens, accounts, UAC, services</text>
+<rect x="40" y="530" width="312" height="52" rx="6" fill="#ffffff" stroke="#c3cdea" stroke-width="1"/>
+<text x="54" y="552" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2b2d37" text-anchor="start">Window manager · compositor</text>
+<text x="54" y="571" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start">input, consoles, Linux terminals</text>
+<rect x="364" y="530" width="312" height="52" rx="6" fill="#ffffff" stroke="#c3cdea" stroke-width="1"/>
+<text x="378" y="552" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2b2d37" text-anchor="start">File systems</text>
+<text x="378" y="571" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start">NTFS · FAT32 · ext4 · overlayfs · /proc</text>
+<rect x="688" y="530" width="312" height="52" rx="6" fill="#ffffff" stroke="#c3cdea" stroke-width="1"/>
+<text x="702" y="552" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2b2d37" text-anchor="start">Network · containers</text>
+<text x="702" y="571" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start">TCP/IP, sockets, namespaces, cgroups</text>
+<rect x="40" y="600" width="620" height="52" rx="6" fill="#ffffff" stroke="#c3cdea" stroke-width="1"/>
+<text x="54" y="622" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2b2d37" text-anchor="start">Windows driver model</text>
+<text x="54" y="641" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start">ntoskrnl exports · I/O manager · Plug and Play · KMDF · Storport · NDIS · dxgkrnl</text>
+<rect x="676" y="600" width="324" height="52" rx="6" fill="#ffffff" stroke="#c3cdea" stroke-width="1"/>
+<text x="690" y="622" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="13.5" font-weight="600" fill="#2b2d37" text-anchor="start">Its own drivers</text>
+<text x="690" y="641" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#676a76" text-anchor="start">AHCI · virtio-net · VMware SVGA · AC'97</text>
+<line x1="350" y1="668" x2="350" y2="704" stroke="#3b5bdb" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="360" y="691" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="600" fill="#3b5bdb" text-anchor="start">IRPs, as on Windows</text>
+<rect x="24" y="704" width="992" height="70" rx="8" fill="#f2eefb" stroke="#ab9bd8" stroke-width="1.2"/>
+<text x="40" y="730" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#2b2d37" text-anchor="start">Windows drivers (.sys), unmodified</text>
+<text x="40" y="750" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#2b2d37" text-anchor="start">stornvme · USBXHCI · USBHUB3 · HID · USBSTOR · vmxnet3 · e1i68x64 · rt640x64 · viostor · viogpudo · PROCEXP152</text>
+<text x="24" y="800" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="600" fill="#676a76" text-anchor="start">HARDWARE</text>
+<rect x="24" y="812" width="992" height="36" rx="8" fill="#efeee9" stroke="#c4c1b8" stroke-width="1.2"/>
+<text x="520" y="835" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12.5" font-weight="400" fill="#676a76" text-anchor="middle">x86-64 PC or virtual machine · UEFI firmware · NVMe · SATA · USB 3 · Ethernet · GPU · sound</text>
+</svg>

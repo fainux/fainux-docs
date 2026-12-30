@@ -1,11 +1,13 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
+import { ArchitectureDiagram } from '@/components/architecture';
 import { ConformanceHistory, ConformanceSummary } from '@/components/conformance';
 import { ConformanceTable } from '@/components/conformance-table';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    ArchitectureDiagram,
     ConformanceSummary,
     ConformanceHistory,
     ConformanceTable,

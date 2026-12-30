@@ -5,7 +5,7 @@ description: Boot, memory, processes, threads, waits and several processors.
 
 ## Boot and memory
 
-fainux is a UEFI application (`x86_64-unknown-uefi`, `no_std`). It takes the firmware's memory map, builds its own page tables and heap, and starts user mode. The boot files stay on the boot disk: the kernel drives the SATA (AHCI) port or the NVMe drive the firmware booted from and reads the FAT volume itself, so a file is read when a program uses it rather than copied into memory at boot.
+fainux's kernel, Fasbin, is a UEFI application (`x86_64-unknown-uefi`, `no_std`). It takes the firmware's memory map, builds its own page tables and heap, and starts user mode. The boot files stay on the boot disk: the kernel drives the SATA (AHCI) port or the NVMe drive the firmware booted from and reads the FAT volume itself, so a file is read when a program uses it rather than copied into memory at boot.
 
 Installed on a disk, fainux starts as Windows does: the firmware reads only the kernel and the drivers it starts with from the EFI system partition, and once Microsoft's `stornvme.sys` runs, the kernel finds C:'s NTFS partition and mounts it, read and written. The registry, the security of files and Linux's changed files are kept there across restarts, and a lazy writer flushes every few seconds. See [Installed on a disk](/docs/getting-started#installed-on-a-disk).
 

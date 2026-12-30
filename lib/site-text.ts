@@ -46,6 +46,10 @@ export const site = {
       body: 'An oracle runs every test under fainux and natively (Linux programs in WSL) and compares the output character by character. Written clean-room: from public documentation, SDK and WDK headers and black-box comparison.',
     },
   ],
+  archTitle: 'How it is built',
+  archBody:
+    'Windows programs call fainux’s own system DLLs, Linux programs bring their own libraries, and both make system calls into one kernel, Fasbin, which also hosts unmodified Windows drivers.',
+  archMore: 'Architecture',
   appsTitle: 'What runs, unmodified',
   appsBody: 'Official builds, copied or downloaded as they are, with no patches to the programs.',
   appGroups: [

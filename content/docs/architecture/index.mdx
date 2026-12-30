@@ -3,6 +3,10 @@ title: Overview
 description: How the kernel, the system DLLs and the driver hosts fit together.
 ---
 
+fainux's kernel is called Fasbin: fainux is the whole system, Fasbin with the system DLLs, the services, the desktop and the X server on top of it, the way Windows is built on NT.
+
+<ArchitectureDiagram className="my-6 overflow-hidden rounded-lg border" />
+
 fainux follows Windows' own layering, because unmodified programs and drivers depend on it. A program calls kernel32, which forwards to ntdll, which makes NT system calls into the kernel. A driver imports `ntoskrnl.exe` exports and talks to the rest of the system in IRPs. fainux provides each of those layers itself.
 
 ```text
@@ -27,7 +31,7 @@ Linux programs take a second path into the same kernel: their `syscall` instruct
 ## The source tree
 
 ```text
-kernel/src/          the kernel (x86_64-unknown-uefi, no_std)
+kernel/src/          Fasbin, the kernel (x86_64-unknown-uefi, no_std)
   main.rs arch.rs         boot, CPU setup
   mm.rs heap.rs           page tables, physical memory, kernel heap
   sched.rs smp.rs         threads, the scheduler, other processors, IPIs, TLB shootdown

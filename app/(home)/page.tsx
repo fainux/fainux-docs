@@ -1,3 +1,4 @@
+import { ArchitectureDiagram } from '@/components/architecture';
 import { KeyLink } from '@/components/key-link';
 import { Logo } from '@/components/logo';
 import { cells, Heading, More, Rule } from '@/components/paper';
@@ -106,6 +107,16 @@ export default function HomePage() {
               <p className="mt-3 font-mono text-[13px] leading-6 text-fd-muted-foreground">{p.body}</p>
             </div>
           ))}
+        </div>
+      </section>
+
+      <Rule />
+
+      {/* Architecture */}
+      <section className="frame">
+        <Heading title={t.archTitle} body={t.archBody} link={<More href={`${docs}/architecture`}>{t.archMore}</More>} />
+        <div className="border-t p-4 md:p-10">
+          <ArchitectureDiagram className="overflow-hidden border" />
         </div>
       </section>
 
