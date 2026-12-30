@@ -39,16 +39,16 @@
   },
   "ltp": {
    "date": "2026-12-30",
-   "commit": "bf0833a",
+   "commit": "205abb1",
    "tests": 1539,
-   "passed": 865,
+   "passed": 935,
    "linux": 808,
-   "passedOfLinux": 669,
+   "passedOfLinux": 731,
    "byStatus": {
-    "broken": 233,
-    "conf": 348,
-    "fail": 92,
-    "pass": 865,
+    "broken": 225,
+    "conf": 295,
+    "fail": 83,
+    "pass": 935,
     "timeout": 1
    }
   }
@@ -137,6 +137,25 @@
     669,
     808,
     "bf0833a"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "commit": "205abb1",
+   "wine64": [
+    90,
+    638,
+    "bf0833a"
+   ],
+   "wine32": [
+    89,
+    651,
+    "bf0833a"
+   ],
+   "ltp": [
+    731,
+    808,
+    "205abb1"
    ]
   }
  ],
