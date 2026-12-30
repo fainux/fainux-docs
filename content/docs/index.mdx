@@ -15,7 +15,7 @@ It is not built on the Linux kernel or Wine. The kernel, both system call layers
 
 <Cards>
   <Card icon={<Icon name="window" />} title="Programs">
-    A PE loader and NT system calls behind `ntdll.dll`. MinGW, MSVC and Rust console programs print exactly what they print on Windows; Chromium, VS Code, LibreOffice, Blender and Godot run too.
+    A PE loader and NT system calls behind `ntdll.dll`. MinGW, MSVC and Rust console programs print exactly what they print on Windows; Chromium, VS Code, LibreOffice, Blender, Godot, Git and Rust's toolchain run too.
   </Card>
   <Card icon={<Icon name="threads" />} title="Processes and threads">
     Separate address spaces, handle tables, preemptive scheduling on every processor, and the full set of Win32 waits and locks.
@@ -27,7 +27,7 @@ It is not built on the Linux kernel or Wine. The kernel, both system call layers
     NTFS read and written (chkdsk finds nothing wrong), FAT32 and ext4. `setup` installs fainux as Windows Setup does.
   </Card>
   <Card icon={<Icon name="monitor" />} title="A desktop">
-    Start, the taskbar, Alt+Tab, snapping, File Explorer, Task Manager and Settings; local accounts, a sign-in screen and UAC.
+    Start, the taskbar, Alt+Tab, snapping, File Explorer, Task Manager and Settings; the clipboard and drag and drop; local accounts, a sign-in screen and UAC; ten languages, with Pinyin, Korean and Japanese input.
   </Card>
   <Card icon={<Icon name="shield" />} title="System services">
     Tokens, security descriptors and access checks; a service control manager, `svchost.exe` and out-of-process COM.
@@ -36,7 +36,7 @@ It is not built on the Linux kernel or Wine. The kernel, both system call layers
     32-bit `.exe` files run through WoW64.
   </Card>
   <Card icon={<Icon name="terminal" />} title="Linux programs">
-    x86-64 ELF with glibc or musl, `fork`, signals, terminals, sockets, `epoll` and `inotify`, as on WSL 1; an X server of its own for GTK, Qt and Firefox.
+    x86-64 ELF with glibc or musl, `fork`, signals, terminals, sockets, `epoll` and `inotify`, as on WSL 1; an X server of its own for GTK, Qt and Firefox; namespaces, cgroups, overlayfs and seccomp, so Docker and runc run containers.
   </Card>
 </Cards>
 

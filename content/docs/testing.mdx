@@ -36,3 +36,5 @@ python3 tools/shots.py out/np tests/bin/notepad.exe 4 type hello 1 shot
 ```
 
 `bash tools/demo.sh --record out/demo.mp4` records a scripted tour of the desktop with sound.
+
+`tools/agent.py` drives a booted fainux through its agent port (a second serial line): it lists the windows with their classes and text, clicks and types, waits until the system is idle and takes screenshots, from the command line or as an MCP server for an AI agent. See [Get started](/docs/getting-started#the-agent-port-for-ai-agents-and-scripts).

@@ -9,7 +9,7 @@ fainux is an early probe, far from a release. These are the gaps it knows about.
 
 Most of the demo uses Microsoft's files copied from a local Windows (`native/`, never committed): its programs, runtimes, `d3d11.dll` and WARP, fonts, and the NVMe, USB and network drivers. The [release](/docs/getting-started#the-release-image) that can be given away carries none of them, and so runs only in QEMU.
 
-Its C runtime is fainux's own, C++ exceptions included, but C++ programs built with Visual Studio still need Microsoft's `msvcp140.dll` (the C++ library). So of the open-source programs the release carries, those are the ones that bring their runtime with them: Chromium, Notepad++, SumatraPDF and PuTTY.
+Its C runtime is fainux's own, C++ exceptions and the C++ library (`msvcp140` and its satellites) included, and its Vulkan, OpenGL and Direct3D are open source (Mesa's lavapipe and llvmpipe, DXVK). On them run the big open-source programs the demo has, Blender, LibreOffice, Godot and Python among them. Still missing: an HLSL compiler (fainux's `d3dcompiler_47` has none yet) and hardware drivers of its own.
 
 ## Real hardware
 
@@ -25,7 +25,7 @@ Its C runtime is fainux's own, C++ exceptions included, but C++ programs built w
 
 ## Robustness
 
-- NTFS is written without a journal: a volume left dirty mounts read-only until chkdsk.
+- NTFS is written through a journal of fainux's own, so a volume the power failed on while fainux wrote it is put right at the next mount. Windows' own log is not replayed: a volume Windows left dirty, hibernated or shut down with Fast Startup mounts read-only until Windows has it again.
 - Part of the kernel still runs under one big lock; the scheduler, heap, handle tables, frames and address spaces already have locks of their own.
 - Local accounts, the sign-in screen, UAC, tokens, security descriptors and access checks are there, but not auditing; one user is signed in at a time, with no fast user switching or lock screen.
 
@@ -36,12 +36,14 @@ Its C runtime is fainux's own, C++ exceptions included, but C++ programs built w
 - No TLS server, Kerberos or NTLM, and no IPv6.
 - No alternate data streams, WOF-compressed (CompactOS) or EFS-encrypted files, or BitLocker volumes; an NVMe drive behind Intel VMD is not seen.
 - No Direct3D 12, no Direct3D 9 or 8 of fainux's own (DXVK's are untried), and next to no Media Foundation decoding. Vulkan runs only in software (lavapipe), and only for 64-bit programs.
-- No input methods (TSF, IME).
+- Input methods are IMM32 with three of fainux's own (Chinese Pinyin, Korean, Japanese kana), but no kanji conversion and no TSF.
+- The system UI is in ten languages, but not right-to-left ones, and not Thai or Arabic calendars.
 
 ## Linux compatibility
 
 - Files Linux programs write outside the drives (`/root`, `/etc` ...) outlive a restart only with somewhere to keep them: the ext4 partition Setup makes, an installed fainux's C:, or a D:. `/tmp` never does.
-- No AF_INET6 or `signalfd`, and netlink sends no events.
-- No D-Bus, no sound (PulseAudio, PipeWire, ALSA) and no `ptrace`.
-- No namespaces, seccomp or cgroups: sandboxes run without them, and containers do not run.
-- The X server has no GLX, MIT-SHM or Composite (GTK 4 draws with cairo, in software), and there is no Wayland.
+- No AF_INET6, and netlink sends no events.
+- No D-Bus, no sound (PulseAudio, PipeWire, ALSA) and no `ptrace` (gdb, strace).
+- No FUSE, so no AppImage; Flatpak, Snap and Podman are not tried yet. Namespaces, cgroup v2, overlayfs, seccomp and iptables are there: Docker, runc and bubblewrap run.
+- No 32-bit (ia32) Linux programs, so no Steam.
+- The X server has GLX and MIT-SHM, but OpenGL draws in software only (Mesa's llvmpipe), there is no Composite, DRI3 or Present, and there is no Wayland.

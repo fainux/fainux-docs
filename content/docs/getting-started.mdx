@@ -10,9 +10,12 @@ There are two ways to run fainux. The **release** can be given away: it has fain
 `bash tools/release.sh` makes `out/release/fainux-<version>-<commit>.zip`, and `fainux-<version>-<commit>-sources.zip` with the source code that goes with it. The release holds:
 
 - `fainux.img`, a FAT32 disk with the kernel, fainux's DLLs and C runtime, and the desktop's programs, built afresh from `tests/src`;
-- unmodified open-source programs that bring their C++ runtime with them: Chromium 159 (ungoogled-chromium), Notepad++ 8.9, SumatraPDF 3.6 and PuTTY 0.83, each downloaded from its project at a fixed version and checked against its SHA-256 (`FAINUX_RELEASE_APPS=0` leaves them out, for a release of about 4 MB);
+- unmodified open-source programs, with desktop icons: Chromium 159 (ungoogled-chromium, also playing the first minute of Big Buck Bunny), Notepad++ 8.9, SumatraPDF 3.6, PuTTY 0.83, Godot 4.8 (its editor, and the Truck Town demo on Vulkan), Python 3.14 (IDLE and turtle), Chocolate Doom on Freedoom, QuakeSpasm on LibreQuake, NetSurf 3.11, Blender 5.3.1 and LibreOffice 26.8.4. Each is downloaded from its project at a fixed version and checked against its SHA-256 (`tools/release/apps.sh`); those built against the C runtime DLLs run on fainux's own, and the Microsoft runtime files they ship with are left out;
+- open-source graphics libraries (`tools/release/graphics.sh`): the Khronos Vulkan loader, Mesa's lavapipe (Vulkan) and llvmpipe (`opengl32.dll`) in System32, and DXVK's Direct3D 8 to 11, with icons that draw a Direct3D 11 cube and WebGL in Chromium;
 - `run-qemu.sh` (Linux, WSL, macOS) and `run-qemu.cmd` (QEMU for Windows) to boot it;
 - a README, the license and `THIRD-PARTY-NOTICES.txt`, with the programs' licenses.
+
+The zip is about 1 GB, and the machine gets 6 GB of memory. `FAINUX_RELEASE_LARGE=0` leaves out Blender and LibreOffice, `FAINUX_RELEASE_GRAPHICS=0` the graphics libraries, and `FAINUX_RELEASE_APPS=0` every program, for a release of about 4 MB.
 
 Unzip it and run the script for your system. You need QEMU for x86-64 with the OVMF UEFI firmware.
 
@@ -53,8 +56,11 @@ The larger programs are added only on request:
 | `FAINUX_VSCODE=1` | Add Visual Studio Code (needs about 3 GB of guest memory) |
 | `FAINUX_LIBREOFFICE=1` | Add LibreOffice Writer, Calc and Impress |
 | `FAINUX_BLENDER=1` | Add Blender |
+| `FAINUX_GIT=1` | Add Git for Windows (`C:\Git`), copied from this machine's install |
+| `FAINUX_LANG=zh-CN` | Boot in another language: display language, formats and system locale |
 | `FAINUX_CPUS=N` | Number of processors (default 4) |
 | `FAINUX_KVM=0` | Run without KVM |
+| `FAINUX_VOLUME=N` | Speaker volume in percent (default 40) |
 | `FAINUX_NIC=vmxnet3` | A vmxnet3 card instead of virtio-net (`e1000e`, `igb`: an Intel 82574L, 82576) |
 | `FAINUX_BOOT_NVME=1` | Boot from an NVMe drive |
 
@@ -82,10 +88,33 @@ The **Console** icon leads to fainux's own `C:\>` prompt, where `help` lists the
 - `bash tools/demo.sh --script` types `tools/demo-script.txt` by itself.
 - `bash tools/demo.sh --record out/demo.mp4` runs the script headless and records a video with sound.
 - `bash tools/run.sh tests/bin/hello.exe` boots one program with its output on the serial port.
+- `bash tools/usb.sh unplug` / `plug` pulls the demo's USB stick out and puts it back.
+
+### The agent port, for AI agents and scripts
+
+A second serial line, COM2, lets a program outside the machine see and drive fainux: the processes and threads, every window's tree (classes, styles, text, rectangles, focus, z-order), the window under a point, and the kernel's log; it injects the mouse and keys as `SendInput` does, and reports processes starting and exiting, windows showing and changing title, message boxes and missing imports as they happen.
+
+```bash
+python3 tools/agent.py boot tests/bin/msgbox.exe   # in WSL
+python3 tools/agent.py windows                     # and click, type, screenshot, wait_idle
+python3 tools/agent.py mcp                         # the same, as an MCP server
+```
 
 ## In VMware
 
-`bash tools/vmware.sh` boots the demo in VMware Workstation: NVMe through Microsoft's `stornvme.sys`, the network through `vmxnet3.sys`, and the display through VMware's SVGA II, which the kernel drives itself, with the screen following the window's size as with VMware Tools.
+`bash tools/vmware.sh` boots the demo in VMware Workstation: NVMe through Microsoft's `stornvme.sys`, the network through `vmxnet3.sys`, and the display through VMware's SVGA II, which the kernel drives itself. As with VMware Tools, the screen follows the window's size, and text and files are copied and pasted, and dragged and dropped, between fainux and the host.
+
+## In a browser
+
+fainux also runs in a web page, with nothing installed: QEMU compiled to WebAssembly ([qemu-wasm](https://github.com/ktock/qemu-wasm)) boots the release's kernel, DLLs and desktop programs from a FAT32 image loaded with the page (about 60 MB). In Chrome on a desktop PC it reaches the desktop in about 40 seconds, and File Explorer, Settings, Clock and the console run on it. Where the browser has WebGL 2, the page composes the windows on the graphics card, with their shadows and rounded corners, and the mouse pointer is the browser's own.
+
+```bash
+FAINUX_RELEASE_APPS=0 FAINUX_RELEASE_GRAPHICS=0 bash tools/release.sh
+bash tools/web/build.sh          # in WSL (Ubuntu); the first build takes about 10 minutes
+python tools/web/serve.py        # then open http://localhost:8088/
+```
+
+Any static web server can host `out/web` if it sends `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`. `?res=WxH`, `?mem=`, `?cpus=`, `?gl=0` and `?serial=1` change the screen, the memory, the processors, the compositing and the kernel's log in the console. The larger programs and the graphics libraries are left out, and nothing written to C: survives a reload.
 
 ## On a real PC
 

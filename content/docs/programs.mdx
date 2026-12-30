@@ -30,7 +30,11 @@ Linux programs run beside the Windows ones, from root file systems built from Ub
 
 | Program | Notes |
 | --- | --- |
-| **Firefox** for Linux | Mozilla's own tarball, as it ships: its processes, HTTPS, pages in Chinese, the address bar with its suggestions. Draws in software and sends each frame to the X server; its sandbox runs without seccomp. Needed XKB, `fallocate`, `waitid` and the font collections of `C:\Windows\Fonts`. |
+| **Firefox** for Linux | Mozilla's own tarball, as it ships: its processes, HTTPS, pages in Chinese, the address bar with its suggestions. Draws in software and sends each frame to the X server; its sandbox runs with its seccomp filters. Needed XKB, `fallocate`, `waitid` and the font collections of `C:\Windows\Fonts`. |
+| **Docker** (Debian's dockerd, containerd and runc) | Images pulled from Docker Hub and run: `hello-world`, `busybox`, `nginx:alpine` serving its page on a published port, and Casdoor's Go server with SQLite signing users in. `docker run`, `exec`, `logs`, `build`, volumes, memory and pid limits, `push` and `pull` through a registry. Needed mount, PID, UTS, cgroup, network and user namespaces, cgroup v2, overlayfs, capabilities, seccomp and iptables (nf_tables over netlink). |
+| **runc** | Unmodified: `runc run`, `create`, `start`, `kill` and `delete` of a busybox container, with its seccomp profile and the device cgroup's eBPF; rootless for an unprivileged user. |
+| **bubblewrap** | Ubuntu's `bwrap`, with the options GTK's glycin and Flatpak give it, as root and unprivileged. |
+| **apt** and **dpkg** | Debian's, on the ext4 root: the package cache in a shared file mapping grown with `mremap` and kept with `msync`. |
 | **gedit** and **Mousepad** (GTK 3) | Typing, menus, the file chooser; gedit draws its own header bar, and maximize, minimize and full screen work through the X server acting as a window manager. |
 | **GNOME System Monitor** (GTK 4, libadwaita) | Processors, memory, network and disks, every process, the file systems. Needed XInput2, `inotify`, `/proc` and `/sys` with real counters, and netlink's interface dumps. |
 | **FeatherPad** (Qt 6) and **Tk** | Through xkbcommon and RENDER; Tk Demo from All apps. |
@@ -78,6 +82,8 @@ Linux programs and Windows programs share their files: Windows' drives are `/c`,
 
 | Program | Notes |
 | --- | --- |
+| **Git for Windows** | `git` from `cmd.exe` (init, commit, branch, merge, clone over HTTPS, hooks, gc), `less` as its pager and `vim` as its editor, and Git Bash's MSYS2 tools: `bash -l`, fork, pipes, coreutils. |
+| **Rust** (rustc 1.97, cargo, rust-lld) | As rustup installs them: they compile and link programs, build scripts and proc macros included, and build fainux's own `kernel.efi`, `ntdll` and `kernel32` from source; the kernel built so boots and runs rustc again. |
 | **Process Explorer** | Loads its own kernel driver, `PROCEXP152.SYS`, and lists processes, DLLs and handles. |
 | **Process Monitor** | Its minifilter driver, `PROCMON26.SYS`, on fainux's filter manager, records file, registry, process and thread activity. |
 | **PuTTY** and **WinSCP** | SSH and SFTP to a server in WSL. |

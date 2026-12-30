@@ -1,37 +1,38 @@
 {
  "suites": {
   "wine64": {
-   "date": "2026-12-30",
-   "commit": "266a441",
+   "date": "2026-12-31",
+   "commit": "87178dd",
    "build": "4b6832c74120",
    "units": 874,
-   "passed": 190,
+   "passed": 222,
    "win11": 638,
-   "passedOfWin11": 138,
+   "passedOfWin11": 169,
    "wineOfWin11": 551,
    "byStatus": {
-    "crash": 470,
-    "fail": 92,
-    "lost": 2,
-    "pass": 190,
-    "skip": 103,
-    "timeout": 17
+    "crash": 458,
+    "fail": 80,
+    "garbled": 1,
+    "lost": 1,
+    "pass": 222,
+    "skip": 92,
+    "timeout": 20
    }
   },
   "wine32": {
-   "date": "2026-12-30",
-   "commit": "266a441",
+   "date": "2026-12-31",
+   "commit": "87178dd",
    "build": "4b6832c74120",
    "units": 889,
-   "passed": 193,
+   "passed": 231,
    "win11": 651,
-   "passedOfWin11": 134,
+   "passedOfWin11": 170,
    "wineOfWin11": 560,
    "byStatus": {
-    "crash": 482,
-    "fail": 86,
-    "pass": 193,
-    "skip": 110,
+    "crash": 466,
+    "fail": 75,
+    "pass": 231,
+    "skip": 99,
     "timeout": 18
    }
   },
@@ -174,7 +175,26 @@
     808,
     "205abb1"
    ]
+  },
+  {
+   "date": "2026-12-31",
+   "commit": "87178dd",
+   "wine64": [
+    169,
+    638,
+    "87178dd"
+   ],
+   "wine32": [
+    170,
+    651,
+    "87178dd"
+   ],
+   "ltp": [
+    731,
+    808,
+    "205abb1"
+   ]
   }
  ],
- "generated": "2026-12-30"
+ "generated": "2026-12-31"
 }

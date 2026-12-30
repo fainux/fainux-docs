@@ -13,7 +13,7 @@ A dynamically linked program gets the dynamic linker its `PT_INTERP` names mappe
 
 ## System calls
 
-The `syscall` instruction is the same for both worlds, so the entry checks a flag the scheduler sets for each processor from the thread it runs, and sends a Linux thread to `linux::dispatch`. The number is in `rax`, the arguments in `rdi, rsi, rdx, r10, r8, r9`, a negative errno comes back, and every register but `rax`, `rcx` and `r11` is kept, as glibc and musl expect. About 150 calls so far.
+The `syscall` instruction is the same for both worlds, so the entry checks a flag the scheduler sets for each processor from the thread it runs, and sends a Linux thread to `linux::dispatch`. The number is in `rax`, the arguments in `rdi, rsi, rdx, r10, r8, r9`, a negative errno comes back, and every register but `rax`, `rcx` and `r11` is kept, as glibc and musl expect. About 280 calls so far.
 
 ## Files
 
@@ -49,22 +49,36 @@ On the desktop, **Linux Terminal** runs `/bin/bash -l` in a console window, as W
 
 ## The X server
 
-`xserver.exe` (`tests/src/xserver`) is an ordinary Win32 program that listens on `127.0.0.1:6000`, where Linux programs find it through `DISPLAY`. It speaks the core X11 protocol, every request, with BIG-REQUESTS, SHAPE, XC-MISC, XInputExtension 2, XKEYBOARD and RENDER, and is its own window manager: each top-level X window is a native window whose title, size, position and icon follow the X window's, with a taskbar button of its own.
+`xserver.exe` (`tests/src/xserver`) is an ordinary Win32 program that listens on `127.0.0.1:6000`, where Linux programs find it through `DISPLAY`. It speaks the core X11 protocol, every request, with BIG-REQUESTS, SHAPE, XC-MISC, XInputExtension 2, XKEYBOARD, RENDER, GLX and MIT-SHM, and is its own window manager: each top-level X window is a native window whose title, size, position and icon follow the X window's, with a taskbar button of its own.
 
 - Drawing is a software renderer into each top-level window's pixels: GC functions, wide lines, arcs, polygons, clipping, and shaped windows with per-pixel transparency.
 - **XInput2** is what GTK 4 will not start without, and GTK 3 and Qt 6 take it too.
 - **XKB** gives GTK and Qt their keymaps (a US keyboard's evdev keycodes, with Caps Lock and Num Lock).
 - **RENDER** is what Xft, cairo, Tk and Qt draw antialiased text and shapes with: every compositing operator and blend mode, gradients, trapezoids, glyph sets, and cursors with an alpha channel.
+- **GLX** gives OpenGL programs direct rendering through Mesa's llvmpipe, and **MIT-SHM** lets them hand over images in shared memory (System V's `shmget`).
+- Copy and paste between X programs and Windows programs, both ways.
 - Client-side decorations work: gedit draws its own header bar, and the server maximizes, minimizes and makes full screen what GTK asks it to, as a window manager does.
 
 The X server runs on Windows itself too, where `tools/xwin` runs WSL's programs against it, posting input and printing the requests and errors.
 
 ## Firefox for Linux
 
-Mozilla's own Firefox for Linux, the tarball as it ships, runs beside Windows' Chromium: its processes, HTTPS, pages in Chinese, the address bar with its suggestions, scrolling and typing. It draws in software and sends each frame with `PutImage`. It needed `fallocate`, `waitid`, `getpriority`, and seccomp answered as a kernel built without it, so its sandbox goes on without a filter. fontconfig also reads `C:\Windows\Fonts`, so Chinese, Japanese and Korean show in Microsoft YaHei.
+Mozilla's own Firefox for Linux, the tarball as it ships, runs beside Windows' Chromium: its processes, HTTPS, pages in Chinese, the address bar with its suggestions, scrolling and typing. It draws in software and sends each frame with `PutImage`. It needed `fallocate`, `waitid` and `getpriority`; its sandbox runs with its own seccomp filters. fontconfig also reads `C:\Windows\Fonts`, so Chinese, Japanese and Korean show in Microsoft YaHei.
+
+## Containers and sandboxes
+
+What Docker, runc, bubblewrap and browsers' sandboxes ask of Linux is there:
+
+- **Namespaces**: mount, PID, UTS, cgroup, network and user, through `unshare`, `clone` and `setns`; `chroot` and `pivot_root`; tmpfs, proc and bind mounts, read-only and locked mounts. Inside a PID namespace ids start from 1, `/proc` shows what the container sees, and everything is killed with its init. User namespaces map ids (`uid_map`, `gid_map`, `setgroups`) and count capabilities per namespace, so an unprivileged user runs rootless runc.
+- **cgroup v2** at `/sys/fs/cgroup`, with `pids.max`, `memory.max`, `cgroup.freeze` and `cgroup.kill` kept, and the device cgroup's eBPF programs.
+- **overlayfs**: image layers under a container's changes, with whiteouts, opaque directories and copy-up; extended attributes.
+- **Networks**: each network namespace has its own `lo`; veth pairs, bridges, addresses and routes over netlink; iptables (iptables-nft, nf_tables over netlink) with MASQUERADE, DNAT for TCP and UDP ports published into containers, INPUT and FORWARD filtering, conntrack states and REJECT.
+- **Privileges**: users and groups (real, effective, saved and file-system ids), the five capability sets with `capset` and `prctl`, `no_new_privs`, and **seccomp**: classic BPF filters with every action, strict mode, TSYNC and a listener for user notifications.
+
+So Debian's Docker (dockerd, containerd, runc) pulls images from Docker Hub and runs them, with `exec`, `logs`, `build`, volumes, limits, `push` and `pull`; Ubuntu's bubblewrap sandboxes as GTK's glycin and Flatpak ask; and Firefox's sandbox is on.
 
 ## Tested against Linux
 
 Busybox's shell running pipelines, subshells, background jobs and `find`, `tar`, `gzip`, `awk` and more; C programs built with musl, musl static-pie and glibc; pthreads; dynamically linked C and C++; a session driven through a pseudo-terminal; sockets, `epoll`, `inotify` and `/proc`. Each prints the same under fainux as on Linux, and the [oracle](/docs/testing) runs their native side in WSL.
 
-Not there yet: AF_INET6, `signalfd`, netlink events, D-Bus, sound, `ptrace`, namespaces and seccomp, GLX, and Wayland.
+Not there yet: AF_INET6, netlink events, D-Bus, sound, `ptrace`, FUSE, 32-bit programs, and Wayland. The Linux Test Project's system call tests measure the rest: see [Conformance](/docs/conformance).
