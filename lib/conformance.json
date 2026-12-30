@@ -2,39 +2,37 @@
  "suites": {
   "wine64": {
    "date": "2026-12-30",
-   "commit": "bf0833a",
+   "commit": "266a441",
    "build": "4b6832c74120",
    "units": 874,
-   "passed": 134,
+   "passed": 190,
    "win11": 638,
-   "passedOfWin11": 90,
+   "passedOfWin11": 138,
    "wineOfWin11": 551,
    "byStatus": {
-    "crash": 532,
-    "fail": 87,
-    "lost": 4,
-    "pass": 134,
-    "skip": 107,
-    "timeout": 10
+    "crash": 470,
+    "fail": 92,
+    "lost": 2,
+    "pass": 190,
+    "skip": 103,
+    "timeout": 17
    }
   },
   "wine32": {
    "date": "2026-12-30",
-   "commit": "bf0833a",
+   "commit": "266a441",
    "build": "4b6832c74120",
    "units": 889,
-   "passed": 141,
+   "passed": 193,
    "win11": 651,
-   "passedOfWin11": 89,
+   "passedOfWin11": 134,
    "wineOfWin11": 560,
    "byStatus": {
-    "crash": 537,
-    "fail": 80,
-    "garbled": 1,
-    "lost": 3,
-    "pass": 141,
-    "skip": 117,
-    "timeout": 10
+    "crash": 482,
+    "fail": 86,
+    "pass": 193,
+    "skip": 110,
+    "timeout": 18
    }
   },
   "ltp": {
@@ -151,6 +149,25 @@
     89,
     651,
     "bf0833a"
+   ],
+   "ltp": [
+    731,
+    808,
+    "205abb1"
+   ]
+  },
+  {
+   "date": "2026-12-30",
+   "commit": "266a441",
+   "wine64": [
+    138,
+    638,
+    "266a441"
+   ],
+   "wine32": [
+    134,
+    651,
+    "266a441"
    ],
    "ltp": [
     731,
