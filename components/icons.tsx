@@ -162,6 +162,22 @@ export const StarIcon = (p: P) => (
   </Svg>
 );
 
+/** An eye: what an agent sees. */
+export const EyeIcon = (p: P) => (
+  <Svg {...p}>
+    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+    <circle cx="12" cy="12" r="3" />
+  </Svg>
+);
+
+/** A clock: waiting until the machine is done. */
+export const ClockIcon = (p: P) => (
+  <Svg {...p}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M12 7.5V12l3 2" />
+  </Svg>
+);
+
 export const CheckIcon = (p: P) => (
   <Svg {...p}>
     <path d="m5 12.5 4.5 4.5L19 7.5" />
@@ -196,6 +212,9 @@ export const icons: Record<string, (p: P) => JSX.Element> = {
   threads: ThreadsIcon,
   globe: GlobeIcon,
   file: FileIcon,
+  pointer: PointerIcon,
+  eye: EyeIcon,
+  clock: ClockIcon,
 };
 
 /** An icon by its key, for MDX: `<Icon name="chip" />`. */

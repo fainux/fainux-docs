@@ -393,3 +393,16 @@ html > body[data-scroll-locked] {
     animation: rise 0.6s ease-out both;
   }
 }
+
+/* The agent diagram's packets stay still: SMIL does not ask, so they are not shown at all. */
+@media (prefers-reduced-motion: reduce) {
+  .agent-packets {
+    display: none;
+  }
+}
+
+/* The top bar's links stay on one line each ("What runs", "AI agents"). */
+#nd-nav ul a,
+#nd-subnav a {
+  white-space: nowrap;
+}

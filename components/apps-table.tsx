@@ -175,7 +175,7 @@ export function AppsTable() {
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search by name: Chrome, Wireshark, 钉钉, Redis…"
+          placeholder="Search by name: Chrome, Wireshark, DingTalk, Redis…"
           aria-label="Search apps by name"
           className="w-full border-2 bg-fd-background py-3 pr-4 pl-11 text-base outline-none focus:border-fd-primary"
         />

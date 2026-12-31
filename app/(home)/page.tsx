@@ -1,4 +1,5 @@
 import { AbiFlow } from '@/components/abi-flow';
+import { AgentFlow } from '@/components/agent-flow';
 import { AppIconGrid } from '@/components/app-icons';
 import { ArchitectureDiagram } from '@/components/architecture';
 import { Ring } from '@/components/charts';
@@ -53,70 +54,83 @@ export default function HomePage() {
     <main className="paper-grid flex flex-1 flex-col">
       {/* Hero */}
       <section className="frame bg-transparent">
-        <div className="flex flex-col items-center px-6 pt-16 pb-14 text-center md:pt-24">
+        <div className="flex flex-col items-center px-4 pt-8 pb-10 text-center md:px-10 md:pt-10">
           <p className="inline-flex items-center gap-2 border bg-fd-background px-3 py-1 font-mono text-xs text-fd-muted-foreground">
             <span className="size-1.5 rotate-45 bg-amber-500" />
             {t.badge}
           </p>
-          <div className="mt-10 flex w-full items-center gap-6">
+          <div className="mt-5 flex w-full items-center gap-6">
             <span className="hidden h-px flex-1 bg-fd-border md:block" />
-            <h1 className="max-w-4xl text-[2.5rem] font-light italic leading-[1.1] tracking-[-0.02em] md:text-[3.75rem]">
+            <h1 className="max-w-4xl text-[2.25rem] font-light italic leading-[1.1] tracking-[-0.02em] md:text-[3rem]">
               {t.heroTitle[0]}
               <br />
               {t.heroTitle[1]}
             </h1>
             <span className="hidden h-px flex-1 bg-fd-border md:block" />
           </div>
-          <p className="mt-8 max-w-xl font-mono text-sm leading-7 text-fd-muted-foreground md:text-[15px]">
+          <p className="mt-4 max-w-2xl font-mono text-sm leading-7 text-fd-muted-foreground">
             {t.heroBody}
           </p>
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <KeyLink href={`${docs}/getting-started`} label={t.getStarted} shortcut="G" primary />
             <KeyLink href={`${docs}/programs`} label={t.whatRuns} shortcut="W" />
             <KeyLink href={projectUrl} label={t.source} shortcut="S" />
           </div>
-          <div className="mt-14 flex w-full justify-center">
-            <AbiFlow />
+          <div className="mt-8 w-full max-w-6xl text-left">
+            <figure className="overflow-hidden border bg-fd-card shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)]">
+              <div className="flex items-center gap-1.5 border-b bg-fd-muted px-3 py-2">
+                <span className="size-2.5 rounded-full bg-[#ff5f57]" />
+                <span className="size-2.5 rounded-full bg-[#febc2e]" />
+                <span className="size-2.5 rounded-full bg-[#28c840]" />
+                <span className="ml-3 font-mono text-[11px] text-fd-muted-foreground">
+                  qemu-system-x86_64 · fainux.img
+                </span>
+              </div>
+              <video
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="auto"
+                poster={shot('desktop-poster.webp')}
+                width={1280}
+                height={800}
+                aria-label={t.desktopAlt}
+                className="block aspect-[16/10] w-full bg-fd-muted"
+              >
+                <source src={shot('desktop.mp4')} type="video/mp4" />
+              </video>
+              <figcaption className="flex flex-wrap items-center justify-between gap-6 border-t px-5 py-5">
+                <div className="flex items-center gap-4">
+                  <span className="grid size-14 place-items-center rounded-md border bg-fd-background shadow-sm">
+                    <Logo className="size-8" />
+                  </span>
+                  <div className="font-mono">
+                    <div className="flex items-center gap-3 text-lg">
+                      {t.showcase.name}
+                      <span className="h-px w-8 bg-fd-border" />
+                      <span className="font-serif text-fd-muted-foreground italic">{t.showcase.est}</span>
+                    </div>
+                    <div className="text-sm leading-6 text-fd-muted-foreground">
+                      {t.showcase.line[0]}
+                      <br />
+                      {t.showcase.line[1]}
+                    </div>
+                  </div>
+                </div>
+                <KeyLink href={docs} label={t.showcase.button} shortcut="D" primary />
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
       <Rule />
 
-      {/* The desktop, in a window */}
+      {/* Three kinds of binaries, one kernel */}
       <section className="frame">
-        <div className="p-4 md:p-10">
-          <figure className="overflow-hidden border bg-fd-card shadow-[0_24px_60px_-30px_rgb(0_0_0/0.35)]">
-            <div className="flex items-center gap-1.5 border-b bg-fd-muted px-3 py-2">
-              <span className="size-2.5 rounded-full bg-[#ff5f57]" />
-              <span className="size-2.5 rounded-full bg-[#febc2e]" />
-              <span className="size-2.5 rounded-full bg-[#28c840]" />
-              <span className="ml-3 font-mono text-[11px] text-fd-muted-foreground">
-                qemu-system-x86_64 · fainux.img
-              </span>
-            </div>
-            <img src={shot('desktop.webp')} alt={t.desktopAlt} width={1280} height={800} className="block w-full" />
-            <figcaption className="flex flex-wrap items-center justify-between gap-6 border-t px-5 py-5">
-              <div className="flex items-center gap-4">
-                <span className="grid size-14 place-items-center rounded-md border bg-fd-background shadow-sm">
-                  <Logo className="size-8" />
-                </span>
-                <div className="font-mono">
-                  <div className="flex items-center gap-3 text-lg">
-                    {t.showcase.name}
-                    <span className="h-px w-8 bg-fd-border" />
-                    <span className="font-serif text-fd-muted-foreground italic">{t.showcase.est}</span>
-                  </div>
-                  <div className="text-sm leading-6 text-fd-muted-foreground">
-                    {t.showcase.line[0]}
-                    <br />
-                    {t.showcase.line[1]}
-                  </div>
-                </div>
-              </div>
-              <KeyLink href={docs} label={t.showcase.button} shortcut="D" primary />
-            </figcaption>
-          </figure>
+        <div className="flex justify-center px-6 py-12">
+          <AbiFlow />
         </div>
       </section>
 
@@ -176,6 +190,44 @@ export default function HomePage() {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      <Rule />
+
+      {/* For AI agents */}
+      <section id="ai-agents" className="frame scroll-mt-16">
+        <Heading
+          title={t.agentsTitle}
+          body={t.agentsBody}
+          link={<More href={`${docs}/ai-agents`}>{t.agentsMore}</More>}
+        />
+        <div className="border-t p-4 md:p-10">
+          <AgentFlow />
+        </div>
+        <div className={`${cells} md:grid-cols-2 lg:grid-cols-4`}>
+          {t.agents.map((p) => {
+            const Icon = icons[p.icon];
+            return (
+              <div key={p.title} className="flex flex-col bg-fd-background px-6 py-8 md:px-8">
+                <span className="grid size-11 place-items-center rounded-md border border-[var(--key-border)] bg-[var(--key-bg)] text-fd-primary">
+                  <Icon className="size-6" />
+                </span>
+                <h3 className="mt-5 text-lg leading-snug">{p.title}</h3>
+                <p className="mt-2 font-mono text-[12.5px] leading-6 text-fd-muted-foreground">{p.line}</p>
+                <ul className="mt-auto flex flex-wrap gap-1.5 pt-5">
+                  {p.chips.map((c) => (
+                    <li key={c} className="bg-fd-muted px-1.5 py-0.5 font-mono text-[11px]">
+                      {c}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
+        </div>
+        <div className="border-t px-6 py-6 md:px-10">
+          <p className="font-mono text-sm leading-7 text-fd-muted-foreground">{t.agentsTasks}</p>
         </div>
       </section>
 

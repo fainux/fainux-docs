@@ -100,6 +100,8 @@ python3 tools/agent.py windows                     # and click, type, screenshot
 python3 tools/agent.py mcp                         # the same, as an MCP server
 ```
 
+It also reads the text programs drew and their accessibility trees, traces a program's calls, sets breakpoints and saves the machine: [AI agents and computer use](/docs/ai-agents) has all of it.
+
 ## In VMware
 
 `bash tools/vmware.sh` boots the demo in VMware Workstation: NVMe through Microsoft's `stornvme.sys`, the network through `vmxnet3.sys`, and the display through VMware's SVGA II, which the kernel drives itself. As with VMware Tools, the screen follows the window's size, and text and files are copied and pasted, and dragged and dropped, between fainux and the host.

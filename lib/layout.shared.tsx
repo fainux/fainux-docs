@@ -17,6 +17,7 @@ export function baseOptions(): BaseLayoutProps {
       { text: 'Docs', url: '/docs', active: 'nested-url', on: 'nav' },
       { text: 'What runs', url: '/docs/programs', on: 'nav' },
       { text: 'Apps', url: '/docs/apps', on: 'nav' },
+      { text: 'AI agents', url: '/docs/ai-agents', on: 'nav' },
       { text: 'Conformance', url: '/docs/conformance', on: 'nav' },
       { text: 'Wishlist', url: '/wishlist', on: 'nav' },
     ],
