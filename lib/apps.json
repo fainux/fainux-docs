@@ -1,0 +1,749 @@
+{
+  "about": "Every program, runtime and driver fainux runs unmodified, as fainux's README.md and docs/implementation.md record them. One entry per program: name, version (empty when it is whatever the official release is), platforms (win64, win32, linux), category (one of categories), source (where the files come from), works (what was checked, in the docs' words), limits (what does not work yet, if the docs say) and doc (the file and section in fainux's repository). To add a program, add an entry here and a row to the README's table.",
+  "platforms": {
+    "win64": "Windows 64-bit",
+    "win32": "Windows 32-bit (WoW64)",
+    "linux": "Linux x86-64"
+  },
+  "categories": [
+    "Browsers",
+    "Office & text",
+    "Development",
+    "Shells & terminals",
+    "Graphics & 3D",
+    "Games",
+    "Audio & video",
+    "Network",
+    "Communication",
+    "System tools",
+    "Runtimes & frameworks",
+    "Installers & packages",
+    "Containers",
+    "Container images",
+    "Drivers"
+  ],
+  "apps": [
+    {
+      "name": "Chromium (ungoogled-chromium)",
+      "version": "159",
+      "platforms": ["win64"],
+      "category": "Browsers",
+      "source": "Official portable build",
+      "works": "Multi-process browsing over HTTPS (browser, renderers, network and storage services over Mojo); H.264 video with sound through WASAPI; WebGL through ANGLE on Vulkan (Mesa's lavapipe).",
+      "doc": "docs/implementation.md#a-web-browser-chromium-unmodified"
+    },
+    {
+      "name": "Firefox for Linux",
+      "version": "162",
+      "platforms": ["linux"],
+      "category": "Browsers",
+      "source": "Mozilla's tarball",
+      "works": "Its processes, HTTPS, pages in Chinese, the address bar with its suggestions, scrolling and typing; its seccomp sandbox runs with its filters. Drawn in software and shown by fainux's X server.",
+      "doc": "docs/implementation.md#firefox-for-linux-unmodified"
+    },
+    {
+      "name": "NetSurf",
+      "version": "3.11",
+      "platforms": ["win64"],
+      "category": "Browsers",
+      "source": "Official installer (unpacked)",
+      "works": "Its own HTML engine, HTTPS pages through libcurl and OpenSSL over fainux's sockets.",
+      "doc": "docs/implementation.md#a-web-browser-netsurf-unmodified"
+    },
+    {
+      "name": "Notepad (Windows 11)",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "Office & text",
+      "source": "Windows 11",
+      "works": "Menus, word wrap, the status bar, the Open and Save As dialogs, Find and Replace, Help > About. The 32-bit one from SysWOW64 runs too, with its Open dialog.",
+      "doc": "docs/implementation.md#notepad-from-windows-11-unmodified"
+    },
+    {
+      "name": "LibreOffice (Writer, Calc, Impress)",
+      "version": "26.8",
+      "platforms": ["win64"],
+      "category": "Office & text",
+      "source": "Official MSI",
+      "works": "Writer, Calc (formulas, charts) and Impress; typing, templates, saving and opening .odt through fainux's file dialogs.",
+      "doc": "docs/implementation.md#libreoffice-unmodified"
+    },
+    {
+      "name": "Notepad++",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Office & text",
+      "source": "Official installer",
+      "works": "Editing with syntax highlighting (Scintilla), tabs, toolbars and rebars, the Find dialog. Its NSIS installer installs, registers, creates shortcuts and uninstalls.",
+      "doc": "docs/implementation.md#notepad-unmodified"
+    },
+    {
+      "name": "SumatraPDF",
+      "version": "3.6.1",
+      "platforms": ["win64"],
+      "category": "Office & text",
+      "source": "Official build",
+      "works": "PDF rendering (MuPDF) and search, on a gdiplus of fainux's own.",
+      "doc": "docs/implementation.md#a-pdf-reader-sumatrapdf-unmodified"
+    },
+    {
+      "name": "gedit",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Office & text",
+      "source": "Ubuntu package",
+      "works": "GTK 3 with libhandy: typing, its popover menus, the file chooser; it draws its own header bar, and maximize, minimize and full screen work through the X server acting as window manager.",
+      "doc": "docs/implementation.md#an-x-server-of-its-own-for-graphical-linux-programs"
+    },
+    {
+      "name": "Mousepad",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Office & text",
+      "source": "Ubuntu package",
+      "works": "GTK 3: typing, menus, the file chooser, opening files.",
+      "doc": "docs/implementation.md#an-x-server-of-its-own-for-graphical-linux-programs"
+    },
+    {
+      "name": "FeatherPad",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Office & text",
+      "source": "Ubuntu package",
+      "works": "Qt 6, through xkbcommon and RENDER; what it saves in ~/Documents is in File Explorer's Documents at once.",
+      "doc": "docs/implementation.md#an-x-server-of-its-own-for-graphical-linux-programs"
+    },
+    {
+      "name": "nano and vi",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Office & text",
+      "source": "Ubuntu package (nano), busybox (vi)",
+      "works": "Full-screen editing in Linux Terminal, on a pseudo-terminal with termios.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Visual Studio Code",
+      "version": "1.141",
+      "platforms": ["win64"],
+      "category": "Development",
+      "source": "Official build",
+      "works": "Electron's processes; editing fainux's source, quick open, the integrated terminal running cmd.exe through a pseudo console (ConPTY).",
+      "doc": "docs/implementation.md#visual-studio-code-unmodified"
+    },
+    {
+      "name": "Git for Windows",
+      "version": "2.47",
+      "platforms": ["win64"],
+      "category": "Development",
+      "source": "Official build",
+      "works": "git from cmd.exe (init, commit, branch, merge, clone over HTTPS, hooks, gc), less as its pager and vim as its editor, and Git Bash's MSYS2 tools: bash -l, fork, pipes, coreutils.",
+      "doc": "docs/implementation.md#git-for-windows-unmodified"
+    },
+    {
+      "name": "Rust (rustc, cargo, rust-lld)",
+      "version": "1.97",
+      "platforms": ["win64"],
+      "category": "Development",
+      "source": "rustup",
+      "works": "Compiles and links programs, build scripts and proc macros included; builds fainux's own kernel.efi, ntdll and kernel32 from source, and the kernel built so boots.",
+      "doc": "README.md#windows-programs"
+    },
+    {
+      "name": "Python with IDLE and turtle",
+      "version": "3",
+      "platforms": ["win64"],
+      "category": "Development",
+      "source": "python.org installation",
+      "works": "IDLE (its two processes over 127.0.0.1) and turtle graphics, on Tk 8.6.",
+      "doc": "docs/implementation.md#python-idle-and-turtle-graphics-unmodified"
+    },
+    {
+      "name": "Console programs built with MinGW, MSVC and Rust",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "Development",
+      "source": "Built from fainux's tests",
+      "works": "Print exactly what they print on Windows: iostreams, containers, C++ exceptions through several frames, std::thread, std::async; MSVC with the static or the dynamic CRT.",
+      "doc": "docs/implementation.md#programs"
+    },
+    {
+      "name": "Command Prompt (cmd.exe) and findstr",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "Shells & terminals",
+      "source": "Windows 11",
+      "works": "In a console window drawn by fainux's own conhost: history, Tab completion, child programs, redirection and pipes. The 32-bit cmd starts programs of either width.",
+      "doc": "docs/implementation.md#cmdexe-from-windows-11-unmodified"
+    },
+    {
+      "name": "PowerShell",
+      "version": "7.4",
+      "platforms": ["win64"],
+      "category": "Shells & terminals",
+      "source": "Microsoft's release zip",
+      "works": "On Microsoft's .NET 8 runtime as it ships: CoreCLR, the JIT and the GC; hardware exceptions delivered to user mode.",
+      "doc": "docs/implementation.md#net-8-powershell-7-windows-forms-and-wpf-unmodified"
+    },
+    {
+      "name": "bash",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Shells & terminals",
+      "source": "Ubuntu package",
+      "works": "Linux Terminal on the desktop: bash in a console window on a pseudo-terminal, with line editing, completion, job control and full-screen programs.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "busybox (276 programs)",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Shells & terminals",
+      "source": "Ubuntu package (static)",
+      "works": "Pipelines, command substitution, subshells, background jobs, here-documents; find, tar, gzip, awk, sed; ps, top, free and df from /proc; wget, nc and ip on the network.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "xterm",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Shells & terminals",
+      "source": "Ubuntu package",
+      "works": "The core X11 protocol through fainux's X server; programs started from it show on the desktop.",
+      "doc": "docs/implementation.md#an-x-server-of-its-own-for-graphical-linux-programs"
+    },
+    {
+      "name": "Blender",
+      "version": "5.3",
+      "platforms": ["win64"],
+      "category": "Graphics & 3D",
+      "source": "Official zip",
+      "works": "The whole interface on OpenGL 4.6 through Mesa's llvmpipe; Cycles path-traces in the viewport on every processor.",
+      "doc": "docs/implementation.md#blender-53-unmodified-with-cycles-rendering-in-the-viewport"
+    },
+    {
+      "name": "Godot editor",
+      "version": "4.8",
+      "platforms": ["win64"],
+      "category": "Graphics & 3D",
+      "source": "Official build",
+      "works": "The editor and its Platformer 3D and Truck Town demos on ANGLE → Direct3D 11 → WARP; F5 runs the game as a second process talking to the editor over TCP.",
+      "doc": "docs/implementation.md#the-godot-48-editor-and-its-games-unmodified"
+    },
+    {
+      "name": "Direct3D 11 (d3d11, dxgi, WARP)",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Graphics & 3D",
+      "source": "Microsoft's runtime",
+      "works": "Microsoft's own d3d11.dll, dxgi.dll and WARP rasterizer; the frame read back is the same, to the byte, as on Windows.",
+      "doc": "docs/implementation.md#direct3d-11-through-microsofts-own-runtime"
+    },
+    {
+      "name": "Vulkan (Khronos loader, Mesa lavapipe)",
+      "version": "1.4",
+      "platforms": ["win64"],
+      "category": "Graphics & 3D",
+      "source": "LunarG runtime, Mesa 26.3.2",
+      "works": "vulkaninfo finds Vulkan 1.4 and lavapipe's device; Chromium's WebGL runs on it through ANGLE.",
+      "doc": "docs/implementation.md#vulkan-on-mesas-lavapipe-and-direct3d-on-dxvk"
+    },
+    {
+      "name": "DXVK",
+      "version": "3.2.1",
+      "platforms": ["win64"],
+      "category": "Graphics & 3D",
+      "source": "Official release",
+      "works": "Direct3D 11 on Vulkan (lavapipe), drawing what WARP draws to the byte, about five times as fast.",
+      "doc": "docs/implementation.md#vulkan-on-mesas-lavapipe-and-direct3d-on-dxvk"
+    },
+    {
+      "name": "OpenGL in software (Mesa llvmpipe)",
+      "version": "26.3.2",
+      "platforms": ["win64", "linux"],
+      "category": "Graphics & 3D",
+      "source": "Mesa builds (Windows), Ubuntu's Mesa (Linux)",
+      "works": "OpenGL 4.6 with no GPU for Windows programs (Blender, QuakeSpasm); for Linux programs through the X server's GLX.",
+      "doc": "docs/implementation.md#3d-quake-on-opengl-unmodified"
+    },
+    {
+      "name": "OpenGL on the host's GPU (Mesa svga, VMware SVGA3D)",
+      "version": "",
+      "platforms": ["win64", "linux"],
+      "category": "Graphics & 3D",
+      "source": "Mesa's svga driver",
+      "works": "In VMware with 3D acceleration: OpenGL drawn by the host's GPU, a million-triangle scene at 1,240 frames a second where llvmpipe gives 133; Linux programs get /dev/dri as under Linux's vmwgfx.",
+      "limits": "Only in VMware Workstation with 3D acceleration.",
+      "doc": "docs/implementation.md#opengl-on-the-hosts-gpu-vmwares-svga3d"
+    },
+    {
+      "name": "QuakeSpasm (LibreQuake data)",
+      "version": "0.97.0",
+      "platforms": ["win64"],
+      "category": "Games",
+      "source": "Official build",
+      "works": "OpenGL with no GPU: 101 frames a second on one processor, 225 on four; 342 on the host's GPU in VMware.",
+      "doc": "docs/implementation.md#3d-quake-on-opengl-unmodified"
+    },
+    {
+      "name": "Chocolate Doom (Freedoom data)",
+      "version": "3.1.1",
+      "platforms": ["win64"],
+      "category": "Games",
+      "source": "Official build",
+      "works": "SDL2 with sound effects and OPL music through WASAPI; mouse capture with ClipCursor.",
+      "doc": "docs/implementation.md#sound-and-a-game-chocolate-doom-unmodified"
+    },
+    {
+      "name": "ffplay (FFmpeg)",
+      "version": "7.1.1",
+      "platforms": ["win64"],
+      "category": "Audio & video",
+      "source": "gyan.dev build",
+      "works": "The first minute of Big Buck Bunny with sound, kept in step with the audio clock.",
+      "doc": "docs/implementation.md#a-movie-ffmpegs-ffplay-unmodified"
+    },
+    {
+      "name": "Audacity",
+      "version": "3.7.9",
+      "platforms": ["win64"],
+      "category": "Audio & video",
+      "source": "Official installer",
+      "works": "Its Inno Setup installer, then: Generate → Tone, Effect → Fade Out, a label typed in Chinese, Export Audio to WAV, a project saved, closed and opened again; all driven through the agent port.",
+      "doc": "docs/implementation.md#audacity-37-unmodified-driven-through-the-agent-port"
+    },
+    {
+      "name": "Wireshark (with Npcap 1.89)",
+      "version": "5.0.1",
+      "platforms": ["win64"],
+      "category": "Network",
+      "source": "Official installer",
+      "works": "Its installer (32-bit NSIS) runs the Visual C++ Redistributable and Npcap's installer, which installs and starts npcap.sys; live capture on the network card, display filters, saving pcapng.",
+      "doc": "docs/implementation.md#wireshark-50-and-npcap-unmodified-install-capture-filter-save"
+    },
+    {
+      "name": "PuTTY and PuTTYgen",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Network",
+      "source": "Official build",
+      "works": "SSH to a server, with a key.",
+      "doc": "docs/implementation.md#networking-putty-and-curl-unmodified"
+    },
+    {
+      "name": "WinSCP",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Network",
+      "source": "Official installer",
+      "works": "Its Inno Setup installer installs it; SFTP to a server.",
+      "doc": "docs/implementation.md#an-inno-setup-installer-and-winscp-unmodified"
+    },
+    {
+      "name": "curl (Windows 11)",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Network",
+      "source": "Windows 11",
+      "works": "HTTP and HTTPS, through fainux's own Schannel (rustls).",
+      "doc": "docs/implementation.md#networking-putty-and-curl-unmodified"
+    },
+    {
+      "name": "iptables (iptables-nft)",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Network",
+      "source": "Debian package",
+      "works": "nf_tables over netlink: MASQUERADE, DNAT of published TCP and UDP ports, INPUT and FORWARD filtering, conntrack states and REJECT.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "DingTalk (钉钉)",
+      "version": "9.0",
+      "platforms": ["win32"],
+      "category": "Communication",
+      "source": "Official downloader",
+      "works": "Its downloader and installer (about 1.5 GB unpacked); DingTalk (CEF, Qt 5) starts, shows its sign-in window in Chinese (phone number and password, or a QR code) and signs in; its CEF web views draw.",
+      "doc": "docs/implementation.md#dingtalk-unmodified-download-install-and-sign-in"
+    },
+    {
+      "name": "Process Explorer",
+      "version": "17.22",
+      "platforms": ["win64"],
+      "category": "System tools",
+      "source": "Sysinternals",
+      "works": "Loads its own kernel driver, PROCEXP152.SYS; the process tree with CPU and memory, toolbar graphs, System Information, a process's DLLs and handles.",
+      "doc": "docs/implementation.md#a-system-monitor-process-explorer-unmodified-with-its-driver"
+    },
+    {
+      "name": "Process Monitor",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "System tools",
+      "source": "Sysinternals",
+      "works": "Its minifilter driver, PROCMON26.SYS, on fainux's filter manager records live file, registry, process and thread activity.",
+      "doc": "README.md#windows-programs"
+    },
+    {
+      "name": "Registry Editor (regedit)",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "System tools",
+      "source": "Windows 11",
+      "works": "Browses and edits the kernel's single registry; changes are kept on C: when fainux is installed.",
+      "doc": "docs/implementation.md#the-registry-and-regedit-from-windows-11-unmodified"
+    },
+    {
+      "name": "Character Map",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "System tools",
+      "source": "Windows 11",
+      "works": "Every TrueType font in C:\\Windows\\Fonts, drawn with anti-aliased outlines.",
+      "doc": "docs/implementation.md#truetype-fonts-and-character-map-from-windows-11-unmodified"
+    },
+    {
+      "name": "tar (Windows 11)",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "System tools",
+      "source": "Windows 11",
+      "works": "Creates, lists and extracts .tar, .tgz and .zip with Microsoft's libarchive.",
+      "doc": "docs/implementation.md#tar-from-windows-11-unmodified"
+    },
+    {
+      "name": "winver",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "System tools",
+      "source": "Windows 11",
+      "works": "Through shell32's ShellAboutW, with fainux's banner.",
+      "doc": "docs/implementation.md#winver-and-the-about-box"
+    },
+    {
+      "name": "GNOME System Monitor",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "System tools",
+      "source": "Ubuntu package",
+      "works": "GTK 4 and libadwaita: processors, memory, network and disks, every process, the file systems, from /proc and /sys with real counters.",
+      "doc": "docs/implementation.md#an-x-server-of-its-own-for-graphical-linux-programs"
+    },
+    {
+      "name": "X tools (xeyes, xcalc, xclock, xlogo, xdpyinfo, xev, xprop, xwininfo)",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "System tools",
+      "source": "Ubuntu packages",
+      "works": "The core X11 protocol and its extensions, through fainux's own X server.",
+      "doc": "docs/implementation.md#an-x-server-of-its-own-for-graphical-linux-programs"
+    },
+    {
+      "name": ".NET 8: Windows Forms",
+      "version": "8",
+      "platforms": ["win64"],
+      "category": "Runtimes & frameworks",
+      "source": "Microsoft's runtime",
+      "works": "Windows Forms programs on Microsoft's own CoreCLR, JIT and GC.",
+      "doc": "docs/implementation.md#net-8-powershell-7-windows-forms-and-wpf-unmodified"
+    },
+    {
+      "name": ".NET 8: WPF",
+      "version": "8",
+      "platforms": ["win64"],
+      "category": "Runtimes & frameworks",
+      "source": "Microsoft's runtime",
+      "works": "WPF draws in software, its images through fainux's own WIC (PNG, JPEG, GIF, BMP, ICO).",
+      "doc": "docs/implementation.md#net-8-powershell-7-windows-forms-and-wpf-unmodified"
+    },
+    {
+      "name": "WinUI 3 (Windows App SDK)",
+      "version": "1.8",
+      "platforms": ["win64"],
+      "category": "Runtimes & frameworks",
+      "source": "Windows App SDK runtime",
+      "works": "XAML controls, ToolTips, drop-downs, dark mode, mouse and keyboard; the SDK's own compositor draws with Direct3D 11 on WARP into fainux's DirectComposition.",
+      "doc": "docs/implementation.md#winui-3-on-the-windows-app-sdks-own-compositor"
+    },
+    {
+      "name": "Microsoft Visual C++ runtime (ucrtbase, vcruntime140, msvcp140)",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "Runtimes & frameworks",
+      "source": "Microsoft",
+      "works": "MSVC programs with the dynamic CRT run on Microsoft's own DLLs; the Visual C++ Redistributable installer runs.",
+      "doc": "docs/implementation.md#programs"
+    },
+    {
+      "name": "glibc, musl and libstdc++ programs",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Runtimes & frameworks",
+      "source": "Ubuntu packages",
+      "works": "Static, static-pie and dynamically linked through glibc's and musl's own ld.so: libm, $ORIGIN, thread-local storage, dlopen; pthreads on clone and futex; C++ exceptions and std::thread.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Tk (Python's tkinter)",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Runtimes & frameworks",
+      "source": "Ubuntu package",
+      "works": "Tk Demo from All apps, drawn through the X server's RENDER.",
+      "doc": "docs/implementation.md#an-x-server-of-its-own-for-graphical-linux-programs"
+    },
+    {
+      "name": "NSIS installers",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "Installers & packages",
+      "source": "Official installers",
+      "works": "Notepad++'s installs, registers, creates shortcuts and uninstalls cleanly; Wireshark's and Npcap's (32-bit) install.",
+      "doc": "docs/implementation.md#installing-and-uninstalling-unmodified"
+    },
+    {
+      "name": "Inno Setup installers",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "Installers & packages",
+      "source": "Official installers",
+      "works": "WinSCP's and Audacity's install, register, run and uninstall.",
+      "doc": "docs/implementation.md#an-inno-setup-installer-and-winscp-unmodified"
+    },
+    {
+      "name": "apt and dpkg",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Installers & packages",
+      "source": "Debian trixie",
+      "works": "On the ext4 root: apt-get update over HTTP and HTTPS, installs curl, python3 and ca-certificates with their dependencies (maintainer scripts, diversions, triggers), removes and purges packages.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Docker (dockerd, containerd, runc)",
+      "version": "26.1",
+      "platforms": ["linux"],
+      "category": "Containers",
+      "source": "Debian trixie's docker.io",
+      "works": "Images pulled from Docker Hub and run; docker run, exec, logs, stop, rm, build, volumes, memory and pid limits, push and pull through a registry; overlay2, cgroup v2 and the default bridge with its NAT.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "runc",
+      "version": "1.4",
+      "platforms": ["linux"],
+      "category": "Containers",
+      "source": "Ubuntu package",
+      "works": "runc run, create, start, kill and delete of a busybox container, with its seccomp profile and the device cgroup's eBPF; rootless for an unprivileged user.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "bubblewrap (bwrap)",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Containers",
+      "source": "Ubuntu package",
+      "works": "Sandboxes with the options GTK's glycin and Flatpak give it, as root and unprivileged.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "nginx (nginx:alpine)",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "Pulled (eight layers) and run in Docker; its welcome page served on a published port and on the container's address.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Casdoor (casbin/casdoor-all-in-one)",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "Casdoor's Go server with SQLite in Docker: the admin signs in, creates an organization, an application and a user over its API, and that user signs in, again after docker restart.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Redis (redis:7-alpine)",
+      "version": "7",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "SET, GET, INCR, a list, BGSAVE forked to disk, the data back after a restart.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "PostgreSQL (postgres:16-alpine)",
+      "version": "16",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "initdb, a table of 10,000 rows, an index, a join, a foreign key kept, a transaction rolled back, a restart.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "MariaDB (mariadb:11)",
+      "version": "11",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "InnoDB: a table, its rows there after a restart.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Apache httpd (httpd:2.4-alpine)",
+      "version": "2.4",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "Apache's event workers serving 20 requests at once.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Python (python:3.12-alpine)",
+      "version": "3.12",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "Threads, a multiprocessing pool, sqlite3, http.server on a published port.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Node.js (node:22-alpine)",
+      "version": "22",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "A worker thread, a child process, pbkdf2, an HTTP server fetched from another container.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Go (golang:1.23-alpine)",
+      "version": "1.23",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "go build of a program with goroutines, then run.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Debian (debian:bookworm-slim)",
+      "version": "12",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "glibc; apt-get installs jq from the network inside the container and runs it.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "hello-world and busybox images",
+      "version": "",
+      "platforms": ["linux"],
+      "category": "Container images",
+      "source": "Docker Hub",
+      "works": "Pulled from Docker Hub and run.",
+      "doc": "docs/implementation.md#linux-programs-beside-the-windows-ones-busyboxs-shell-unmodified"
+    },
+    {
+      "name": "Microsoft USB 3 stack (USBXHCI, USBHUB3, HID, USBSTOR)",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Windows 11",
+      "works": "On KMDF, with hot-plug: keyboards, mice and USB sticks.",
+      "doc": "docs/implementation.md#usb-with-microsofts-own-drivers-hot-plug-included"
+    },
+    {
+      "name": "stornvme.sys (NVMe)",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Windows 11",
+      "works": "Microsoft's NVMe miniport on fainux's Storport; NTFS volumes on it are read and written, and C: can be one.",
+      "doc": "docs/implementation.md#nvme-with-microsofts-stornvmesys-and-ntfs-volumes-read-and-written"
+    },
+    {
+      "name": "e1i68x64.sys (Intel Ethernet)",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Windows driver store",
+      "works": "Intel 82574L, 82576, I210, I211 and I219 through fainux's NDIS.",
+      "doc": "docs/implementation.md#intel-and-realtek-ethernet-with-windows-own-drivers"
+    },
+    {
+      "name": "rt640x64.sys (Realtek Ethernet)",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Windows driver store",
+      "works": "RTL8111/8168 and RTL8125, on NDIS and KMDF; it loads.",
+      "limits": "Has yet to run on a real card.",
+      "doc": "docs/implementation.md#intel-and-realtek-ethernet-with-windows-own-drivers"
+    },
+    {
+      "name": "vmxnet3.sys (VMware network card)",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Windows driver store",
+      "works": "VMware's network card through fainux's NDIS.",
+      "doc": "docs/implementation.md#vmwares-network-card-with-windows-own-vmxnet3sys-through-ndis"
+    },
+    {
+      "name": "viogpudo.sys (virtio display)",
+      "version": "0.1.302",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Red Hat virtio-win",
+      "works": "WDDM display-only driver through fainux's dxgkrnl: resolutions and display scaling.",
+      "doc": "docs/implementation.md#a-display-driver-viogpudosys-unmodified-drives-the-screen"
+    },
+    {
+      "name": "viostor.sys (virtio disk)",
+      "version": "0.1.302",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Red Hat virtio-win",
+      "works": "Storport miniport for virtio disks: a FAT32 D: drive.",
+      "doc": "docs/implementation.md#a-storage-driver-viostorsys-unmodified-drives-a-hard-disk-d"
+    },
+    {
+      "name": "npcap.sys (Npcap)",
+      "version": "1.89",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Npcap installer",
+      "works": "NDIS filter driver installed by Npcap's own installer and started; captures packets for Wireshark.",
+      "doc": "docs/implementation.md#wireshark-50-and-npcap-unmodified-install-capture-filter-save"
+    },
+    {
+      "name": "PROCEXP152.SYS (Process Explorer's driver)",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Sysinternals",
+      "works": "Written out by Process Explorer, loaded with NtLoadDriver and opened as \\\\.\\Global\\PROCEXP152.",
+      "doc": "docs/implementation.md#a-system-monitor-process-explorer-unmodified-with-its-driver"
+    },
+    {
+      "name": "PROCMON26.SYS (Process Monitor's driver)",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Sysinternals",
+      "works": "A minifilter on fainux's filter manager.",
+      "doc": "README.md#windows-programs"
+    },
+    {
+      "name": "null.sys and beep.sys",
+      "version": "",
+      "platforms": ["win64"],
+      "category": "Drivers",
+      "source": "Windows 11",
+      "works": "The first drivers fainux loaded.",
+      "doc": "docs/implementation.md#drivers"
+    }
+  ]
+}

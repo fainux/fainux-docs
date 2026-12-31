@@ -1,6 +1,7 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import type { MDXComponents } from 'mdx/types';
 import { AppTiles } from '@/components/app-tiles';
+import { AppsTable } from '@/components/apps-table';
 import { ArchitectureDiagram } from '@/components/architecture';
 import { ConformanceHistory, ConformanceSummary, ConformanceTrend } from '@/components/conformance';
 import { ConformanceTable } from '@/components/conformance-table';
@@ -15,6 +16,7 @@ export function getMDXComponents(components?: MDXComponents) {
     ConformanceTable,
     ConformanceTrend,
     AppTiles,
+    AppsTable,
     Icon,
     ...components,
   } satisfies MDXComponents;

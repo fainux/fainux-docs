@@ -80,19 +80,27 @@ export const site = {
     {
       icon: 'layers',
       title: 'Big applications',
-      items: ['Chromium', 'Visual Studio Code', 'LibreOffice', 'Blender', 'Godot editor', 'Notepad++'],
+      items: [
+        'Chromium',
+        'Visual Studio Code',
+        'LibreOffice',
+        'Blender',
+        'Godot editor',
+        'Notepad++',
+        'DingTalk (32-bit)',
+      ],
     },
     {
       icon: 'gamepad',
       title: 'Games and media',
-      items: ['Quake (OpenGL)', 'Chocolate Doom', 'ffplay', 'SumatraPDF', 'NetSurf'],
+      items: ['Quake (OpenGL)', 'Chocolate Doom', 'ffplay', 'Audacity', 'SumatraPDF', 'NetSurf'],
     },
     {
       icon: 'cube',
       title: 'Runtimes and UI stacks',
       items: [
         '.NET 8 · PowerShell 7',
-        'Windows Forms',
+        'Windows Forms · WPF',
         'Python · Tk',
         'WinUI 3',
         'Direct3D 11 (WARP)',
@@ -107,13 +115,14 @@ export const site = {
         'Rust (rustc · cargo)',
         'Process Explorer',
         'Process Monitor',
+        'Wireshark (Npcap)',
         'PuTTY',
         'WinSCP',
         'NSIS and Inno Setup',
       ],
     },
   ],
-  allPrograms: 'The full list',
+  allPrograms: 'Search every supported app',
   galleryTitle: 'Screenshots',
   gallery: [
     {

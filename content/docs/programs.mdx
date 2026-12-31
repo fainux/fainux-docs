@@ -3,7 +3,7 @@ title: What runs
 description: Programs and drivers that run on fainux unmodified.
 ---
 
-Official builds, copied from Windows, taken from Ubuntu's packages, or downloaded and checked against their SHA-256; none of it patched for fainux. Each entry below says what had to be built for it.
+Official builds, copied from Windows, taken from Ubuntu's packages, or downloaded and checked against their SHA-256; none of it patched for fainux. Each entry below says what had to be built for it. To look up one program, search the [supported apps](/docs/apps) list.
 
 <AppTiles anchors={["from-windows-11", "from-linux", "large-applications", "games-and-media", "runtimes-and-ui-stacks", "tools-and-installers"]} />
 
@@ -57,6 +57,7 @@ Linux programs and Windows programs share their files: Windows' drives are `/c`,
 | **Blender 5.3** | OpenGL 4.6 through Mesa's llvmpipe; Cycles path-traces in the viewport on every processor. |
 | **Godot 4.8 editor** and its demos | ANGLE on Direct3D 11 with WARP, the editor starting the game as a second process over TCP. |
 | **Notepad++** | Scintilla, tabs, toolbars, rebars, the Find dialog. |
+| **DingTalk 9.0** (钉钉, 32-bit) | Its downloader and installer, then DingTalk itself (CEF and Qt 5): the sign-in window in Chinese, with phone and password or a QR code, and its web views. |
 
 ## Games and media
 
@@ -65,6 +66,7 @@ Linux programs and Windows programs share their files: Windows' drives are `/c`,
 | **QuakeSpasm** (LibreQuake data) | OpenGL with no GPU: 101 frames a second on one processor, 225 on four. |
 | **Chocolate Doom** (Freedoom data) | SDL2 with sound effects and OPL music through WASAPI; mouse capture with `ClipCursor`. |
 | **ffplay** | The first minute of Big Buck Bunny with sound, kept in step with the audio clock. |
+| **Audacity 3.7** | Installed and used through the agent port: a tone generated and faded out, a label in Chinese, exported as WAV, the project saved and opened again. |
 | **SumatraPDF** | MuPDF rendering on a new gdiplus written in Rust. |
 | **NetSurf** | Its own HTML engine, with libcurl and OpenSSL over fainux's sockets. |
 
@@ -72,7 +74,7 @@ Linux programs and Windows programs share their files: Windows' drives are `/c`,
 
 | Program | Notes |
 | --- | --- |
-| **PowerShell 7** and **Windows Forms** on .NET 8 | Microsoft's own CoreCLR, JIT and GC; hardware exceptions delivered to user mode. |
+| **PowerShell 7**, **Windows Forms** and **WPF** on .NET 8 | Microsoft's own CoreCLR, JIT and GC; hardware exceptions delivered to user mode. WPF draws in software, its images through fainux's own WIC. |
 | **Python 3.10**, IDLE and turtle | Tk 8.6, with IDLE's two processes talking over 127.0.0.1. |
 | **WinUI 3** | The Windows App SDK's own compositor, drawing with Direct3D 11 on WARP into fainux's DirectComposition. |
 | **Direct3D 11** | Microsoft's `d3d11.dll`, `dxgi.dll` and WARP, unmodified; the frame read back is the same, to the byte, as on Windows. |
@@ -86,6 +88,7 @@ Linux programs and Windows programs share their files: Windows' drives are `/c`,
 | **Rust** (rustc 1.97, cargo, rust-lld) | As rustup installs them: they compile and link programs, build scripts and proc macros included, and build fainux's own `kernel.efi`, `ntdll` and `kernel32` from source; the kernel built so boots and runs rustc again. |
 | **Process Explorer** | Loads its own kernel driver, `PROCEXP152.SYS`, and lists processes, DLLs and handles. |
 | **Process Monitor** | Its minifilter driver, `PROCMON26.SYS`, on fainux's filter manager, records file, registry, process and thread activity. |
+| **Wireshark 5.0** and **Npcap 1.89** | Wireshark's installer installs Npcap's NDIS filter driver; live capture on the network card, display filters, saving pcapng. |
 | **PuTTY** and **WinSCP** | SSH and SFTP to a server in WSL. |
 | **NSIS** and **Inno Setup** installers | Notepad++ and WinSCP install, register, create shortcuts and uninstall cleanly. |
 
@@ -100,4 +103,5 @@ Linux programs and Windows programs share their files: Windows' drives are `/c`,
 | `vmxnet3.sys` | VMware's network card through fainux's NDIS. |
 | `viogpudo.sys` | Red Hat's WDDM display-only driver, through fainux's dxgkrnl. |
 | `viostor.sys` | Red Hat's Storport miniport for virtio disks; a FAT32 D: drive. |
+| `npcap.sys` | Npcap's NDIS filter driver, installed and started by its own installer, capturing for Wireshark. |
 | `null.sys`, `beep.sys` | The first drivers fainux loaded. |

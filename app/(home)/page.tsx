@@ -1,5 +1,5 @@
 import { AbiFlow } from '@/components/abi-flow';
-import { AppTiles, programCount } from '@/components/app-tiles';
+import { AppTiles } from '@/components/app-tiles';
 import { ArchitectureDiagram } from '@/components/architecture';
 import { Ring } from '@/components/charts';
 import { ConformanceRings } from '@/components/conformance';
@@ -7,6 +7,7 @@ import { ChipIcon, FileIcon, icons, ScalesIcon, WindowIcon } from '@/components/
 import { KeyLink } from '@/components/key-link';
 import { Logo } from '@/components/logo';
 import { cells, Heading, More, Rule } from '@/components/paper';
+import apps from '@/lib/apps.json';
 import conformance from '@/lib/conformance.json';
 import { basePath, projectUrl } from '@/lib/shared';
 import { site as t } from '@/lib/site-text';
@@ -15,6 +16,9 @@ function shot(name: string) {
   return `${basePath}/screenshots/${name}`;
 }
 
+// programs, runtimes and images in the supported apps list (lib/apps.json), drivers counted apart
+const appCount = apps.apps.filter((a) => a.category !== 'Drivers').length;
+
 export default function HomePage() {
   const docs = '/docs';
   const ltp = conformance.suites.ltp;
@@ -22,11 +26,11 @@ export default function HomePage() {
   const stats = [
     { value: '3', label: t.stats.formats[0], sub: t.stats.formats[1], Icon: FileIcon, href: '#how-it-is-built' },
     {
-      value: `${programCount()}+`,
+      value: `${appCount}`,
       label: t.stats.programs[0],
       sub: t.stats.programs[1],
       Icon: WindowIcon,
-      href: `${docs}/programs`,
+      href: `${docs}/apps`,
     },
     {
       value: String(t.drivers.reduce((s, d) => s + d.files.length, 0)),
@@ -189,7 +193,7 @@ export default function HomePage() {
 
       {/* Programs */}
       <section className="frame">
-        <Heading title={t.appsTitle} body={t.appsBody} link={<More href={`${docs}/programs`}>{t.allPrograms}</More>} />
+        <Heading title={t.appsTitle} body={t.appsBody} link={<More href={`${docs}/apps`}>{t.allPrograms}</More>} />
         <div className="border-t px-6 py-8 md:px-10">
           <AppTiles />
         </div>
