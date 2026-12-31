@@ -1,21 +1,27 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import { ChipIcon, TerminalIcon, WindowIcon } from '@/components/icons';
 import data from '@/lib/apps.json';
 import { cn } from '@/lib/cn';
 import { basePath, projectUrl } from '@/lib/shared';
 
-// Every program, runtime and driver fainux runs unmodified: lib/apps.json, kept by hand from fainux's
-// README.md and docs/implementation.md. Searchable, and filtered by platform and category; the filters are
-// kept in the address (?q=…&platform=…&category=…) so a search can be linked to.
+// Every program, runtime and driver fainux runs unmodified: lib/apps.json (icons in public/apps/), kept by hand
+// from fainux's README.md and docs/implementation.md. Windows programs and Linux programs are two lists; a search
+// by name looks in both. The choices are kept in the address (?os=linux&q=…&category=…&bits=32) so they can be
+// linked to.
 
-type Platform = keyof typeof data.platforms;
+type Os = 'windows' | 'linux';
+type Bits = 'win64' | 'win32';
 
 interface App {
+  id: string;
   name: string;
   version: string;
   platforms: string[];
   category: string;
+  icon?: string;
+  aliases?: string;
   source: string;
   works: string;
   limits?: string;
@@ -23,61 +29,176 @@ interface App {
 }
 
 const apps = data.apps as App[];
-const platforms = Object.entries(data.platforms) as [Platform, string][];
-const short: Record<Platform, string> = { win64: 'Win 64', win32: 'Win 32', linux: 'Linux' };
-const tint: Record<Platform, string> = {
-  win64: 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300',
-  win32: 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300',
-  linux: 'border-orange-500/40 bg-orange-500/10 text-orange-700 dark:text-orange-300',
+const osOf = (a: App): Os => (a.platforms.includes('linux') ? 'linux' : 'windows');
+const lists: Record<Os, App[]> = {
+  windows: apps.filter((a) => osOf(a) === 'windows'),
+  linux: apps.filter((a) => osOf(a) === 'linux'),
 };
+const sides: { id: Os; label: string; sub: string; Icon: typeof WindowIcon }[] = [
+  { id: 'windows', label: 'Windows programs', sub: '.exe and .sys, 64-bit and 32-bit', Icon: WindowIcon },
+  { id: 'linux', label: 'Linux programs', sub: 'x86-64 ELF, X11, containers', Icon: TerminalIcon },
+];
 
-function docUrl(doc: string) {
-  return `${projectUrl}/blob/master/${doc}`;
+/** How well a program's name answers the search: 3 its name starts so, 2 a word of it does, 1 it is in it, 0 no. */
+function score(a: App, needle: string) {
+  if (!needle) return 1;
+  const name = a.name.toLowerCase();
+  const more = `${a.id} ${a.aliases ?? ''} ${a.version}`.toLowerCase();
+  if (name.startsWith(needle)) return 3;
+  const words = `${name} ${more}`.split(/[\s(),:/]+/);
+  if (words.some((w) => w.startsWith(needle))) return 2;
+  return name.includes(needle) || more.includes(needle) ? 1 : 0;
 }
 
-function matches(app: App, needle: string) {
-  if (!needle) return true;
-  const hay = [app.name, app.version, app.category, app.source, app.works, app.limits ?? ''].join(' ').toLowerCase();
-  return needle.split(/\s+/).every((w) => hay.includes(w));
+/** Two letters for a program with no icon of its own, as the home page's tiles have. */
+function letters(name: string) {
+  const l = name.replace(/\(.*?\)/g, '').replace(/[^A-Za-z0-9+]/g, '');
+  return l.charAt(0).toUpperCase() + l.charAt(1).toLowerCase();
+}
+
+const tileTint = [
+  'from-blue-500 to-indigo-600',
+  'from-teal-500 to-emerald-600',
+  'from-orange-500 to-red-500',
+  'from-violet-500 to-fuchsia-600',
+  'from-amber-500 to-orange-600',
+  'from-sky-500 to-cyan-600',
+];
+
+function AppIcon({ app }: { app: App }) {
+  const box = 'flex size-12 shrink-0 items-center justify-center rounded-xl border shadow-sm';
+  if (app.icon) {
+    return (
+      <span className={cn(box, 'bg-white p-1.5')}>
+        <img src={`${basePath}/apps/${app.icon}`} alt="" width={36} height={36} loading="lazy" className="size-9" />
+      </span>
+    );
+  }
+  if (app.category === 'Drivers') {
+    return (
+      <span className={cn(box, 'bg-zinc-700 text-zinc-100 dark:bg-zinc-800')}>
+        <ChipIcon className="size-6" />
+      </span>
+    );
+  }
+  const n = [...app.id].reduce((s, c) => s + c.charCodeAt(0), 0);
+  return (
+    <span className={cn(box, 'bg-gradient-to-br font-serif text-lg text-white', tileTint[n % tileTint.length])}>
+      {letters(app.name)}
+    </span>
+  );
+}
+
+const bitsLabel: Record<string, string> = { win64: '64-bit', win32: '32-bit' };
+
+function Card({ app, onCategory }: { app: App; onCategory: (c: string) => void }) {
+  return (
+    <li id={app.id} className="flex flex-col gap-2 border bg-fd-card p-3 transition-shadow hover:shadow-md">
+      <div className="flex items-start gap-3">
+        <AppIcon app={app} />
+        <div className="min-w-0 flex-1">
+          <p className="font-medium leading-snug">
+            {app.name}
+            {app.version && <span className="ml-1.5 font-mono text-xs text-fd-muted-foreground">{app.version}</span>}
+          </p>
+          <p className="mt-1 flex flex-wrap items-center gap-1 font-mono text-[11px] text-fd-muted-foreground">
+            {app.platforms
+              .filter((p) => p in bitsLabel)
+              .map((p) => (
+                <span
+                  key={p}
+                  className={cn(
+                    'border px-1 py-px',
+                    p === 'win64'
+                      ? 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300'
+                      : 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300',
+                  )}
+                >
+                  {bitsLabel[p]}
+                </span>
+              ))}
+            <button
+              type="button"
+              className="underline-offset-4 hover:text-fd-foreground hover:underline"
+              onClick={() => onCategory(app.category)}
+            >
+              {app.category}
+            </button>
+            <span>· {app.source}</span>
+          </p>
+        </div>
+      </div>
+      <p className="text-sm text-fd-muted-foreground">{app.works}</p>
+      {app.limits && <p className="text-sm text-amber-700 dark:text-amber-400">Not yet: {app.limits}</p>}
+      <a
+        href={`${projectUrl}/blob/master/${app.doc}`}
+        target="_blank"
+        rel="noreferrer"
+        className="mt-auto self-start font-mono text-xs text-fd-primary underline-offset-4 hover:underline"
+      >
+        How it was tested ↗
+      </a>
+    </li>
+  );
 }
 
 export function AppsTable() {
+  const [os, setOs] = useState<Os>('windows');
   const [q, setQ] = useState('');
-  const [platform, setPlatform] = useState<Platform | null>(null);
+  const [bits, setBits] = useState<Bits | null>(null);
   const [category, setCategory] = useState<string | null>(null);
 
-  // the filters from the address, once, on the client (the page is exported as static HTML)
+  // the choices from the address, once, on the client (the page is exported as static HTML)
   useEffect(() => {
     const p = new URLSearchParams(window.location.search);
+    if (p.get('os') === 'linux') setOs('linux');
     setQ(p.get('q') ?? '');
-    const pl = p.get('platform');
-    if (pl && pl in data.platforms) setPlatform(pl as Platform);
+    const b = p.get('bits');
+    if (b === '64' || b === '32') setBits(`win${b}`);
     const c = p.get('category');
     if (c && data.categories.includes(c)) setCategory(c);
   }, []);
   useEffect(() => {
     const p = new URLSearchParams();
+    if (os === 'linux') p.set('os', 'linux');
     if (q) p.set('q', q);
-    if (platform) p.set('platform', platform);
+    if (bits && os === 'windows') p.set('bits', bits.slice(3));
     if (category) p.set('category', category);
     const s = p.toString();
     window.history.replaceState(null, '', `${window.location.pathname}${s ? `?${s}` : ''}${window.location.hash}`);
-  }, [q, platform, category]);
+  }, [os, q, bits, category]);
 
   const needle = q.trim().toLowerCase();
-  const searched = useMemo(() => apps.filter((a) => matches(a, needle)), [needle]);
-  const byPlatform = useMemo(
-    () => searched.filter((a) => !platform || a.platforms.includes(platform)),
-    [searched, platform],
+  // what the search finds on each side, best answers first
+  const hits = useMemo(() => {
+    const find = (list: App[]) =>
+      list
+        .map((a, i) => ({ a, s: score(a, needle), i }))
+        .filter((x) => x.s > 0)
+        .sort((x, y) => (needle ? y.s - x.s : 0) || x.i - y.i)
+        .map((x) => x.a);
+    return { windows: find(lists.windows), linux: find(lists.linux) };
+  }, [needle]);
+  // a search that finds nothing on this side but something on the other shows the other
+  const other: Os = os === 'windows' ? 'linux' : 'windows';
+  const side: Os = needle && hits[os].length === 0 && hits[other].length > 0 ? other : os;
+  const byBits = useMemo(
+    () => hits[side].filter((a) => side === 'linux' || !bits || a.platforms.includes(bits)),
+    [hits, side, bits],
   );
-  const list = useMemo(() => byPlatform.filter((a) => !category || a.category === category), [byPlatform, category]);
-  const categoryCounts = useMemo(() => {
+  const counts = useMemo(() => {
     const c: Record<string, number> = {};
-    for (const a of byPlatform) c[a.category] = (c[a.category] ?? 0) + 1;
+    for (const a of byBits) c[a.category] = (c[a.category] ?? 0) + 1;
     return c;
-  }, [byPlatform]);
-  const platformCount = (p: Platform | null) =>
-    searched.filter((a) => (!p || a.platforms.includes(p)) && (!category || a.category === category)).length;
+  }, [byBits]);
+  const list = byBits.filter((a) => !category || a.category === category);
+  // grouped by category in the list's order; a search shows its best answers first instead
+  const groups = useMemo(() => {
+    if (needle) return [{ title: '', apps: list }];
+    return data.categories
+      .map((c) => ({ title: c, apps: list.filter((a) => a.category === c) }))
+      .filter((g) => g.apps.length);
+  }, [list, needle]);
 
   const chip = (on: boolean) =>
     cn(
@@ -87,145 +208,122 @@ export function AppsTable() {
 
   return (
     <div className="not-prose my-6">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="relative">
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-fd-muted-foreground"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-3.5-3.5" />
+        </svg>
         <input
           type="search"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Search: a program, a version, what it does…"
-          aria-label="Search programs"
-          className="min-w-64 flex-1 border bg-fd-background px-3 py-1.5 font-mono text-sm outline-none focus:border-fd-primary"
+          placeholder="Search by name: Chrome, Wireshark, 钉钉, Redis…"
+          aria-label="Search apps by name"
+          className="w-full border-2 bg-fd-background py-3 pr-4 pl-11 text-base outline-none focus:border-fd-primary"
         />
-        <div className="flex flex-wrap gap-1.5">
-          <button type="button" className={chip(platform === null)} onClick={() => setPlatform(null)}>
-            All platforms {platformCount(null)}
-          </button>
-          {platforms.map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              className={chip(platform === id)}
-              onClick={() => setPlatform(platform === id ? null : id)}
-            >
-              {label} {platformCount(id)}
-            </button>
-          ))}
-        </div>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center gap-1.5">
-        <button type="button" className={chip(category === null)} onClick={() => setCategory(null)}>
-          All categories
-        </button>
-        {data.categories.map((c) => (
-          <button
-            key={c}
-            type="button"
-            disabled={!categoryCounts[c] && category !== c}
-            className={cn(chip(category === c), 'disabled:opacity-40 disabled:hover:bg-transparent')}
-            onClick={() => setCategory(category === c ? null : c)}
-          >
-            {c} <span className="tabular-nums">{categoryCounts[c] ?? 0}</span>
-          </button>
-        ))}
-      </div>
-
-      <p className="mt-4 font-mono text-xs text-fd-muted-foreground" aria-live="polite">
-        {list.length} of {apps.length} shown
-        {(q || platform || category) && (
-          <>
-            {' · '}
+      <div className="mt-4 grid grid-cols-2 gap-2" role="tablist">
+        {sides.map((s) => {
+          const on = side === s.id;
+          const n = hits[s.id].length;
+          return (
             <button
+              key={s.id}
               type="button"
-              className="underline underline-offset-4 hover:text-fd-foreground"
+              role="tab"
+              aria-selected={on}
+              disabled={!!needle && n === 0}
               onClick={() => {
-                setQ('');
-                setPlatform(null);
+                setOs(s.id);
                 setCategory(null);
               }}
+              className={cn(
+                'flex items-center gap-3 border-2 px-4 py-3 text-left transition-colors disabled:opacity-40',
+                on ? 'border-fd-primary bg-fd-primary/10' : 'hover:bg-fd-accent',
+              )}
             >
-              clear filters
+              <s.Icon className="size-6 shrink-0" />
+              <span className="min-w-0">
+                <span className="block font-medium">
+                  {s.label} <span className="font-mono text-sm tabular-nums text-fd-muted-foreground">{n}</span>
+                </span>
+                <span className="block truncate font-mono text-[11px] text-fd-muted-foreground">{s.sub}</span>
+              </span>
             </button>
+          );
+        })}
+      </div>
+
+      {side !== os && (
+        <p className="mt-3 text-sm text-fd-muted-foreground">
+          Nothing on the {os === 'windows' ? 'Windows' : 'Linux'} side is called that; these are on the{' '}
+          {side === 'windows' ? 'Windows' : 'Linux'} side.
+        </p>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center gap-1.5">
+        {side === 'windows' && (
+          <>
+            <button type="button" className={chip(bits === null)} onClick={() => setBits(null)}>
+              64- and 32-bit
+            </button>
+            {(['win64', 'win32'] as Bits[]).map((b) => (
+              <button key={b} type="button" className={chip(bits === b)} onClick={() => setBits(bits === b ? null : b)}>
+                {b === 'win64' ? '64-bit' : '32-bit (WoW64)'}
+              </button>
+            ))}
+            <span className="mx-1 h-5 border-l" />
           </>
         )}
-      </p>
-
-      <div className="mt-2 overflow-x-auto border">
-        <table className="w-full text-sm">
-          <thead className="bg-fd-muted text-left font-mono text-xs">
-            <tr>
-              <th className="px-3 py-2">Program</th>
-              <th className="px-3 py-2">Platform</th>
-              <th className="px-3 py-2">Category</th>
-              <th className="px-3 py-2">What was checked</th>
-              <th className="px-3 py-2">Docs</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map((a) => (
-              <tr key={a.name} className="border-t align-top">
-                <td className="min-w-48 px-3 py-2">
-                  <span className="font-medium">{a.name}</span>
-                  {a.version && <span className="ml-1.5 font-mono text-xs text-fd-muted-foreground">{a.version}</span>}
-                  <span className="block font-mono text-[11px] text-fd-muted-foreground">{a.source}</span>
-                </td>
-                <td className="px-3 py-2">
-                  <span className="flex flex-wrap gap-1">
-                    {a.platforms.map((p) => (
-                      <span
-                        key={p}
-                        title={data.platforms[p as Platform]}
-                        className={cn(
-                          'whitespace-nowrap border px-1.5 py-0.5 font-mono text-[11px]',
-                          tint[p as Platform],
-                        )}
-                      >
-                        {short[p as Platform]}
-                      </span>
-                    ))}
-                  </span>
-                </td>
-                <td className="whitespace-nowrap px-3 py-2">
-                  <button
-                    type="button"
-                    className="font-mono text-xs text-fd-muted-foreground underline-offset-4 hover:text-fd-foreground hover:underline"
-                    onClick={() => setCategory(a.category)}
-                  >
-                    {a.category}
-                  </button>
-                </td>
-                <td className="min-w-80 px-3 py-2 text-fd-muted-foreground">
-                  {a.works}
-                  {a.limits && (
-                    <span className="mt-1 block text-amber-700 dark:text-amber-400">Not yet: {a.limits}</span>
-                  )}
-                </td>
-                <td className="whitespace-nowrap px-3 py-2 font-mono text-xs">
-                  <a
-                    href={docUrl(a.doc)}
-                    className="text-fd-primary underline-offset-4 hover:underline"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {a.doc.startsWith('README') ? 'README' : 'notes'} ↗
-                  </a>
-                </td>
-              </tr>
-            ))}
-            {list.length === 0 && (
-              <tr>
-                <td colSpan={5} className="px-3 py-6 text-center text-fd-muted-foreground">
-                  Nothing matches. Not on the list means not tried yet, not that it cannot run: ask for it on the{' '}
-                  <a href={`${basePath}/wishlist/`} className="text-fd-primary underline underline-offset-4">
-                    wishlist
-                  </a>
-                  .
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
+        <button type="button" className={chip(category === null)} onClick={() => setCategory(null)}>
+          All {byBits.length}
+        </button>
+        {data.categories
+          .filter((c) => counts[c] || category === c)
+          .map((c) => (
+            <button
+              key={c}
+              type="button"
+              className={chip(category === c)}
+              onClick={() => setCategory(category === c ? null : c)}
+            >
+              {c} <span className="tabular-nums">{counts[c] ?? 0}</span>
+            </button>
+          ))}
       </div>
+
+      {list.length === 0 ? (
+        <p className="mt-8 border p-6 text-center text-fd-muted-foreground">
+          Nothing called that has been tried yet, which is not the same as not running: ask for it on the{' '}
+          <a href={`${basePath}/wishlist/`} className="text-fd-primary underline underline-offset-4">
+            wishlist
+          </a>
+          .
+        </p>
+      ) : (
+        groups.map((g) => (
+          <section key={g.title || 'found'} className="mt-6">
+            {g.title && (
+              <h3 className="mb-2 flex items-baseline gap-2 font-mono text-xs tracking-wide text-fd-muted-foreground uppercase">
+                {g.title} <span className="tabular-nums">{g.apps.length}</span>
+              </h3>
+            )}
+            <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
+              {g.apps.map((a) => (
+                <Card key={a.id} app={a} onCategory={setCategory} />
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
     </div>
   );
 }
