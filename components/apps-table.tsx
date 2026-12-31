@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ChipIcon, TerminalIcon, WindowIcon } from '@/components/icons';
+import { type App, AppIcon, apps, type Os, osOf, splitName } from '@/components/app-icon';
+import { TerminalIcon, WindowIcon } from '@/components/icons';
 import data from '@/lib/apps.json';
 import { cn } from '@/lib/cn';
 import { basePath, projectUrl } from '@/lib/shared';
@@ -11,26 +12,8 @@ import { basePath, projectUrl } from '@/lib/shared';
 // by name looks in both. The choices are kept in the address (?os=linux&q=…&category=…&bits=32) so they can be
 // linked to.
 
-type Os = 'windows' | 'linux';
 type Bits = 'win64' | 'win32';
 
-interface App {
-  id: string;
-  name: string;
-  version: string;
-  platforms: string[];
-  category: string;
-  icon?: string;
-  aliases?: string;
-  summary: string;
-  source: string;
-  works: string;
-  limits?: string;
-  doc: string;
-}
-
-const apps = data.apps as App[];
-const osOf = (a: App): Os => (a.platforms.includes('linux') ? 'linux' : 'windows');
 const lists: Record<Os, App[]> = {
   windows: apps.filter((a) => osOf(a) === 'windows'),
   linux: apps.filter((a) => osOf(a) === 'linux'),
@@ -51,52 +34,7 @@ function score(a: App, needle: string) {
   return name.includes(needle) || more.includes(needle) ? 1 : 0;
 }
 
-/** Two letters for a program with no icon of its own, as the home page's tiles have. */
-function letters(name: string) {
-  const l = name.replace(/\(.*?\)/g, '').replace(/[^A-Za-z0-9+]/g, '');
-  return l.charAt(0).toUpperCase() + l.charAt(1).toLowerCase();
-}
-
-const tileTint = [
-  'from-blue-500 to-indigo-600',
-  'from-teal-500 to-emerald-600',
-  'from-orange-500 to-red-500',
-  'from-violet-500 to-fuchsia-600',
-  'from-amber-500 to-orange-600',
-  'from-sky-500 to-cyan-600',
-];
-
-function AppIcon({ app }: { app: App }) {
-  const box = 'flex size-12 shrink-0 items-center justify-center rounded-xl border shadow-sm';
-  if (app.icon) {
-    return (
-      <span className={cn(box, 'bg-white p-1.5')}>
-        <img src={`${basePath}/apps/${app.icon}`} alt="" width={36} height={36} loading="lazy" className="size-9" />
-      </span>
-    );
-  }
-  if (app.category === 'Drivers') {
-    return (
-      <span className={cn(box, 'bg-zinc-700 text-zinc-100 dark:bg-zinc-800')}>
-        <ChipIcon className="size-6" />
-      </span>
-    );
-  }
-  const n = [...app.id].reduce((s, c) => s + c.charCodeAt(0), 0);
-  return (
-    <span className={cn(box, 'bg-gradient-to-br font-serif text-lg text-white', tileTint[n % tileTint.length])}>
-      {letters(app.name)}
-    </span>
-  );
-}
-
 const bitsLabel: Record<string, string> = { win64: '64-bit', win32: '32-bit' };
-
-/** "Redis (redis:7-alpine)": the name, and what is in brackets, shown smaller. */
-function splitName(name: string) {
-  const m = name.match(/^(.*?)\s*\((.*)\)$/);
-  return m ? [m[1], m[2]] : [name, ''];
-}
 
 function Card({ app }: { app: App }) {
   const [name, aside] = splitName(app.name);

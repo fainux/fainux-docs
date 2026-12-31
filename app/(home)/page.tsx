@@ -1,5 +1,5 @@
 import { AbiFlow } from '@/components/abi-flow';
-import { AppTiles } from '@/components/app-tiles';
+import { AppIconGrid } from '@/components/app-icons';
 import { ArchitectureDiagram } from '@/components/architecture';
 import { Ring } from '@/components/charts';
 import { ConformanceRings } from '@/components/conformance';
@@ -195,7 +195,7 @@ export default function HomePage() {
       <section className="frame">
         <Heading title={t.appsTitle} body={t.appsBody} link={<More href={`${docs}/apps`}>{t.allPrograms}</More>} />
         <div className="border-t px-6 py-8 md:px-10">
-          <AppTiles />
+          <AppIconGrid />
         </div>
       </section>
 
