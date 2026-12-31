@@ -4,12 +4,12 @@ description: Every program, runtime and driver known to run on fainux unmodified
 full: true
 ---
 
-Each entry is a program as its makers ship it (an official build, a file from Windows 11, a package from Ubuntu or Debian, an image from Docker Hub), run on fainux with no patch. Windows programs (64-bit, and 32-bit under WoW64) and Linux programs are two lists, since the two sides of fainux differ a good deal; the search box looks in both. Each card says what fainux's own notes record as tested, no more, and **How it was tested** links to the section of [`docs/implementation.md`](https://github.com/fainux/fainux/blob/master/docs/implementation.md) (or the README) that tells how.
+Each entry is a program as its makers ship it (an official build, a file from Windows 11, a package from Ubuntu or Debian, an image from Docker Hub), run on fainux with no patch. Windows programs (64-bit, and 32-bit under WoW64) and Linux programs are two lists, since the two sides of fainux differ a good deal; the search box looks in both. Each card says in a line what works; **Details** opens what fainux's own notes record as tested, no more, and **How it was tested** links to the section of [`docs/implementation.md`](https://github.com/fainux/fainux/blob/master/docs/implementation.md) (or the README) that tells how.
 
 <AppsTable />
 
 A program that is not here has not been tried yet, which is not the same as not running: ask for it on the [wishlist](/wishlist). Besides these, fainux's own desktop (Start, the taskbar, File Explorer, Task Manager, Settings, Linux Terminal) is made of ordinary Win32 programs written for it. [What runs](/docs/programs) tells the same story by family, and the [conformance](/docs/conformance) page measures the APIs under them.
 
 <Callout>
-  The list is `lib/apps.json` in [this site's repository](https://github.com/fainux/fainux-docs/blob/master/lib/apps.json): one entry per program, with its version, platforms, category, icon (in `public/apps/`), what was checked and the section of the notes. A new program gets an entry there and a row in fainux's README. The icons are the programs' own, taken from their files, or [Simple Icons](https://simpleicons.org)' (CC0); the names and logos are their owners' trademarks.
+  The list is `lib/apps.json` in [this site's repository](https://github.com/fainux/fainux-docs/blob/master/lib/apps.json): one entry per program, with its version, platforms, category, icon (in `public/apps/`), what was checked and the section of the notes. A new program gets an entry there and a row in fainux's README. The icons are the programs' own: taken from their files, from Windows' own icons for the devices drivers drive, from the projects' sites, or from [Simple Icons](https://simpleicons.org) (CC0) where the files were not at hand; DXVK, which has none of its own, shows Vulkan's. The names and logos are their owners' trademarks.
 </Callout>

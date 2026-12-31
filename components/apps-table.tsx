@@ -22,6 +22,7 @@ interface App {
   category: string;
   icon?: string;
   aliases?: string;
+  summary: string;
   source: string;
   works: string;
   limits?: string;
@@ -91,53 +92,65 @@ function AppIcon({ app }: { app: App }) {
 
 const bitsLabel: Record<string, string> = { win64: '64-bit', win32: '32-bit' };
 
-function Card({ app, onCategory }: { app: App; onCategory: (c: string) => void }) {
+/** "Redis (redis:7-alpine)": the name, and what is in brackets, shown smaller. */
+function splitName(name: string) {
+  const m = name.match(/^(.*?)\s*\((.*)\)$/);
+  return m ? [m[1], m[2]] : [name, ''];
+}
+
+function Card({ app }: { app: App }) {
+  const [name, aside] = splitName(app.name);
+  const bitsShown = app.platforms.filter((p) => p in bitsLabel);
   return (
-    <li id={app.id} className="flex flex-col gap-2 border bg-fd-card p-3 transition-shadow hover:shadow-md">
-      <div className="flex items-start gap-3">
+    <li id={app.id} className="flex flex-col border bg-fd-card p-4 transition-shadow hover:shadow-md">
+      <div className="flex items-center gap-3.5">
         <AppIcon app={app} />
         <div className="min-w-0 flex-1">
-          <p className="font-medium leading-snug">
-            {app.name}
+          <p className="leading-snug">
+            <span className="font-medium">{name}</span>
             {app.version && <span className="ml-1.5 font-mono text-xs text-fd-muted-foreground">{app.version}</span>}
           </p>
-          <p className="mt-1 flex flex-wrap items-center gap-1 font-mono text-[11px] text-fd-muted-foreground">
-            {app.platforms
-              .filter((p) => p in bitsLabel)
-              .map((p) => (
-                <span
-                  key={p}
-                  className={cn(
-                    'border px-1 py-px',
-                    p === 'win64'
-                      ? 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300'
-                      : 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300',
-                  )}
-                >
-                  {bitsLabel[p]}
-                </span>
-              ))}
-            <button
-              type="button"
-              className="underline-offset-4 hover:text-fd-foreground hover:underline"
-              onClick={() => onCategory(app.category)}
-            >
-              {app.category}
-            </button>
-            <span>· {app.source}</span>
-          </p>
+          {aside && <p className="truncate font-mono text-[11px] text-fd-muted-foreground">{aside}</p>}
         </div>
+        {bitsShown.length > 0 && (
+          <span className="flex shrink-0 flex-col items-end gap-0.5">
+            {bitsShown.map((p) => (
+              <span
+                key={p}
+                className={cn(
+                  'border px-1 font-mono text-[10px]',
+                  p === 'win64'
+                    ? 'border-blue-500/40 bg-blue-500/10 text-blue-700 dark:text-blue-300'
+                    : 'border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-300',
+                )}
+              >
+                {bitsLabel[p]}
+              </span>
+            ))}
+          </span>
+        )}
       </div>
-      <p className="text-sm text-fd-muted-foreground">{app.works}</p>
-      {app.limits && <p className="text-sm text-amber-700 dark:text-amber-400">Not yet: {app.limits}</p>}
-      <a
-        href={`${projectUrl}/blob/master/${app.doc}`}
-        target="_blank"
-        rel="noreferrer"
-        className="mt-auto self-start font-mono text-xs text-fd-primary underline-offset-4 hover:underline"
-      >
-        How it was tested ↗
-      </a>
+      <p className="mt-3 text-sm text-fd-muted-foreground">{app.summary}</p>
+      <details className="group mt-2 text-sm">
+        <summary className="cursor-pointer list-none font-mono text-xs text-fd-muted-foreground select-none hover:text-fd-foreground [&::-webkit-details-marker]:hidden">
+          <span className="inline-block transition-transform group-open:rotate-90">›</span> Details
+        </summary>
+        <div className="mt-2 space-y-2 border-l-2 pl-3 text-fd-muted-foreground">
+          <p>{app.works}</p>
+          {app.limits && <p className="text-amber-700 dark:text-amber-400">Not yet: {app.limits}</p>}
+          <p className="font-mono text-[11px]">
+            {app.category} · {app.source}
+          </p>
+          <a
+            href={`${projectUrl}/blob/master/${app.doc}`}
+            target="_blank"
+            rel="noreferrer"
+            className="inline-block font-mono text-xs text-fd-primary underline-offset-4 hover:underline"
+          >
+            How it was tested ↗
+          </a>
+        </div>
+      </details>
     </li>
   );
 }
@@ -318,7 +331,7 @@ export function AppsTable() {
             )}
             <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {g.apps.map((a) => (
-                <Card key={a.id} app={a} onCategory={setCategory} />
+                <Card key={a.id} app={a} />
               ))}
             </ul>
           </section>
