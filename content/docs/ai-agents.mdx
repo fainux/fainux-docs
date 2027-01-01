@@ -130,7 +130,13 @@ Below `observe` are the views it is made of, each a tool of its own:
 
 Some programs keep the best of their trees for screen readers. VS Code gave its editor to an agent as an empty edit named "The editor is not accessible at this time", and its terminal as a hint to turn on screen reader mode, so the code and the terminal's output could be read only off screenshots. Chromium looks for screen readers by the DLLs they load into its process, which an agent does not do.
 
-So the machine can say a screen reader runs: `flag screenreader 1` while it runs (from the host, or an agent run as administrator), or `screenreader.txt` on the boot volume from the start, as in every machine `agent.py boot` starts. `SystemParametersInfo(SPI_GETSCREENREADER)` is then true, and a Chromium browser (Chrome, Electron, CEF) started then gets `--force-renderer-accessibility`, so it builds its whole tree from the start. VS Code turns on its own screen reader mode: the editor's edit holds the file's text, and the terminal is a list of its lines.
+So while an agent works, the machine says a screen reader runs. `fainux-agent mcp` and `serve` say so as they start, with `SystemParametersInfo(SPI_SETSCREENREADER)` as screen readers do (any program may), and put it back as they end; the host's `agent.py boot` turns it on from the start (`flag screenreader`, `screenreader.txt` on the boot volume). `SPI_GETSCREENREADER` is then true in every process, and a Chromium browser (Chrome, Electron, CEF) started then gets `--force-renderer-accessibility`, so it builds its whole tree from the start. VS Code turns on its own screen reader mode: the editor's edit holds the file's text, and the terminal is a list of its lines.
+
+```text
+$ fainux-agent mcp     (started from the desktop; it starts VS Code on C:\proj\hello.txt, then observes)
+    e1 edit "hello.txt" = "fainux says hello from the editor\n"  161,91 255x19 [focused] {setvalue}
+      e85 text "fainux says hello from the editor"  161,92 255x17
+```
 
 ## Act: input aimed where it should go
 
@@ -181,7 +187,7 @@ Each of these was done by an agent's tools alone, with the programs as they ship
 | Audacity 3.7 | Its installer and first-run dialogs; a tone generated and faded out, a label typed in Chinese, exported as WAV, the project saved and opened again |
 | GIMP 3.2 | Its installer; an image opened, inverted, blurred and exported as a JPEG with a Chinese name; its buttons, menus, spin scales and file chooser read through ATK |
 | Chromium 159 | The address bar set and New Tab pressed through UI Automation; a web page's form read and filled in |
-| Visual Studio Code | The editor's text and the integrated terminal's lines read from the accessibility tree |
+| Visual Studio Code | The editor's text and the integrated terminal's lines read from the accessibility tree; by `fainux-agent` in the machine too, started from the desktop without administrator rights, which started VS Code itself |
 | DingTalk 9.0 (CEF and Qt 5) | Its sign-in window read and the phone number typed into it; traced, broken into and its 137 threads' stacks read while it ran |
 
 And `fainux-agent.exe` itself, in the machine with UAC on: its `observe` was the host's line for line; it clicked and typed through `act` and was told what changed; started from the desktop, it was refused the elevated programs' windows and the debugging requests. Through `serve`, an agent on the host reached it over HTTPS with the machine's CA and the token, observed, took screenshots and clicked a button; requests without the token, from a web page, from a client that did not trust the CA and over TLS 1.2 were refused, and the bar said it all along.
