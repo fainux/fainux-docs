@@ -66,8 +66,8 @@ export const site = {
     {
       icon: 'pointer',
       title: 'Act',
-      line: 'Clicks in a window’s own coordinates, keys and text in any language past the input method, and actions on accessibility elements by path: invoke, toggle, setvalue.',
-      chips: ['act', 'click', 'type', 'key', 'uia_do'],
+      line: 'Clicks in a window’s own coordinates, keys and text in any language past the input method, the wheel and drags as a hand makes them, the clipboard’s text, files and pictures, and actions on accessibility elements by path.',
+      chips: ['act', 'click', 'type', 'scroll', 'drag', 'clipboard', 'uia_do'],
     },
     {
       icon: 'clock',
@@ -78,12 +78,12 @@ export const site = {
     {
       icon: 'wrench',
       title: 'Look inside',
-      line: 'A program’s calls into DLLs with their arguments, breakpoints, its threads’ stacks and logging switches, all while it runs; and the whole machine saved and restored.',
-      chips: ['apitrace', 'break', 'stack', 'flag', 'snapshot'],
+      line: 'A program’s calls into DLLs with their arguments, breakpoints, its threads’ stacks, logging switches and the kernel’s own debugging lines, all while it runs; and the whole machine saved and restored.',
+      chips: ['apitrace', 'break', 'stack', 'flag', 'kdebug', 'snapshot'],
     },
   ] as { icon: string; title: string; line: string; chips: string[] }[],
   agentsTasks:
-    'Done end to end by an agent alone: 7-Zip, WinMerge, Audacity and GIMP from their installers on, Notepad’s Save As in Chinese, a web form in Chromium, VS Code’s editor and terminal, DingTalk’s sign-in.',
+    'Done end to end by an agent alone: 7-Zip, WinMerge, Audacity and GIMP from their installers on, Notepad’s Save As in Chinese, a web form in Chromium with scrolling, dragging and pasting, VS Code’s editor and terminal, DingTalk’s sign-in.',
   archTitle: 'How it is built',
   archBody:
     'Windows programs call fainux’s own system DLLs, Linux programs bring their own libraries, and both make system calls into one kernel, Fasbin, which also hosts unmodified Windows drivers.',

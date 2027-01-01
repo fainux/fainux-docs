@@ -44,6 +44,8 @@ Each tool is also a command line, its arguments in order, for scripts and for tr
 fainux-agent observe
 fainux-agent act e12 click
 fainux-agent act e7 type hello world
+fainux-agent scroll e5 down 3
+fainux-agent clipboard set hello from the agent
 fainux-agent screenshot - C:\shot.png
 ```
 
@@ -97,8 +99,8 @@ python3 tools/agent.py shutdown
 
 Most of an agent's work is three tools, the same in `fainux-agent.exe` and `tools/agent.py`:
 
-- **`observe`** gives what is on the screen as elements in one call: every window's controls with their roles, names, values and states, the text programs drew, the menus open, and the accessibility trees of programs that draw their own controls. Each element gets a ref (`e12`) that stays its name in later calls. Elements covered by other windows are left out. With `screenshot=true` it adds a PNG with each element outlined and numbered.
-- **`act e12`** acts on an element: click, double or right click, type, set a value, press keys, or invoke, toggle, expand and select through its accessibility actions. It first checks that the click would reach it (not disabled, not covered, no modal dialog over its window), then waits until the machine has settled and answers with what changed: windows opened and closed, the focus, elements added, gone and changed, programs started, message boxes.
+- **`observe`** gives what is on the screen as elements in one call: every window's controls with their roles, names, values and states, the text programs drew, the menus open, and the accessibility trees of programs that draw their own controls. Each element gets a ref (`e12`) that stays its name in later calls. Elements covered by other windows are left out, and so are those scrolled out of view (a page's rows below the fold, a list's items past its end): it says how many there are, and `all=true` lists them, marked out of view. With `screenshot=true` it adds a PNG with each element outlined and numbered.
+- **`act e12`** acts on an element: click, double or right click, type, set a value, press keys, scroll it, drag it, or invoke, toggle, expand and select through its accessibility actions. An element out of view is scrolled into view first, as a hand would (UI Automation's ScrollItem, else the wheel over what holds it). It first checks that the click would reach it (not disabled, not covered, no modal dialog over its window), then waits until the machine has settled and answers with what changed: windows opened and closed, the focus, elements added, gone and changed, programs started, message boxes.
 - **`settle`** waits until nothing on the screen changes, no input waits and the programs rest, and says what kept the machine busy if it does not.
 
 ```text
@@ -142,8 +144,24 @@ $ fainux-agent mcp     (started from the desktop; it starts VS Code on C:\proj\h
 
 - **`click`**, double and right clicks, at screen coordinates or at a point in a window's client area; with Ctrl or Shift held, to pick several items of a list.
 - **`type`** any text, Chinese too: each UTF-16 unit goes in as `KEYEVENTF_UNICODE` (`VK_PACKET`) to whatever has the keyboard, past the input method, and reaches X programs (Firefox, GTK, Qt) as well. **`key`** presses keys and combinations: `enter`, `ctrl+s`, `alt+f4`.
+- **`scroll`** turns the wheel, up, down, left or right, over an element or a point, and says whether what it shows moved or it was at its end already. The wheel reaches programs as `WM_MOUSEWHEEL` and `WM_MOUSEHWHEEL` in `WHEEL_DELTA` units, as a real mouse's does.
+- **`drag`** drags from an element or a point to another, as a hand would: it presses, moves past the drag threshold, waits for a program's OLE drag to begin, moves in steps, hovers so the drop target hears it, lets go and waits for the drop to be done. A slider's thumb, a text selection, text or files dragged and dropped.
 - **`uia_do`** acts on an element of the accessibility tree by its path, without coordinates: `invoke`, `toggle`, `expand`, `collapse`, `select`, `focus`, `setvalue`, or `IAccessible`'s default action.
 - **`exec`** starts a program by its command line, **`kill`** ends one, and **`ask`** sends a process's user32 a raw request (`gettext`, `settext`, a message sent or posted to a window).
+
+### The clipboard
+
+**`clipboard`** reads what the clipboard holds: each format by name and size, its text, its files, and a picture as a PNG. It puts text on it, files (so that Paste in File Explorer or a file dialog copies them), or a picture from a PNG or BMP, which programs get as a DIB and a bitmap. From the host, the data goes through the machine's shared memory: a 1280x800 picture both ways in under half a second.
+
+```text
+$ fainux-agent clipboard
+formats: CF_UNICODETEXT (13, 62 bytes)
+text (30 characters):
+line 1
+line 2
+line 3
+line 4
+```
 
 Events come 8 ms apart, as a keyboard's do, and each process's key events are queued in the order they were taken, so a program that takes input on several threads (Chromium, Qt) sees them as from a real keyboard.
 
@@ -164,6 +182,7 @@ When a program shows nothing or stops, an agent can find out why on the running 
 | `break` | Breakpoints at `module!Export` or `module+0xoffset` in every process with the module, now and as it loads; a hit logs the registers, arguments and stack, and the program goes on |
 | `stack` | Where each thread of a process is, frame by frame, unwound with the modules' own unwind data |
 | `flag`, `user_trace` | The kernel's and the DLLs' logging switches, in every process at once: system calls, failures, IRPs, windows, messages, painting, window procedure calls |
+| `kdebug` | The kernel's own debugging lines, which stay in its code, off, and are switched on one by one while it runs, by file, line, module or text, as Linux's dynamic debug does: each process spawned and why one failed, each image loaded and not found, registry keys and values looked for and not there, named objects. `kdebug.txt` on the boot volume switches them on from boot |
 | `log` | The kernel's log, with what programs print to the debugger |
 
 ```text
@@ -181,12 +200,12 @@ Each of these was done by an agent's tools alone, with the programs as they ship
 
 | Program | The task |
 | --- | --- |
-| Windows 11's Notepad | Chinese typed and read back, Ctrl+S, the Save As dialog's file name box found in the tree and filled with a Chinese name, the file opened again in a second Notepad, Alt+F4 |
+| Windows 11's Notepad | Chinese typed and read back, Ctrl+S, the Save As dialog's file name box found in the tree and filled with a Chinese name, the file opened again in a second Notepad, Alt+F4; 60 lines put on the clipboard by Windows' own `clip.exe`, pasted, scrolled back to the top, four lines selected with a drag, copied and read back from the clipboard |
 | 7-Zip 26.07 | Its installer; three files picked with Ctrl+click, an archive with a Chinese name and a password, opened again from the address bar, tested, extracted, and 7-Zip's own SHA-256 of the files the same as the originals' |
 | WinMerge 2.16 | Its installer's every page; two files compared, differences merged both ways and saved; two folders compared and a file copied across |
 | Audacity 3.7 | Its installer and first-run dialogs; a tone generated and faded out, a label typed in Chinese, exported as WAV, the project saved and opened again |
 | GIMP 3.2 | Its installer; an image opened, inverted, blurred and exported as a JPEG with a Chinese name; its buttons, menus, spin scales and file chooser read through ATK |
-| Chromium 159 | The address bar set and New Tab pressed through UI Automation; a web page's form read and filled in |
+| Chromium 159 | The address bar set and New Tab pressed through UI Automation; a web page's form read and filled in; a button below the fold clicked and a slider dragged, each scrolled into view first; the page scrolled down, up and sideways; a word dragged into an editable area and dropped; a screenshot pasted into the page from the clipboard |
 | Visual Studio Code | The editor's text and the integrated terminal's lines read from the accessibility tree; by `fainux-agent` in the machine too, started from the desktop without administrator rights, which started VS Code itself |
 | DingTalk 9.0 (CEF and Qt 5) | Its sign-in window read and the phone number typed into it; traced, broken into and its 137 threads' stacks read while it ran |
 
