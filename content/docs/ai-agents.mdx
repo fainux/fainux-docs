@@ -1,11 +1,21 @@
 ---
 title: AI agents and computer use
-description: An AI agent can use fainux as a person does, and see more than a person sees. The agent port gives it the screen as structure (windows, drawn text, accessibility trees), input aimed at windows, waits for when the machine is done, and a program's calls, breakpoints and stacks while it runs; over MCP or from the command line.
+description: An AI agent installed in fainux uses the desktop's programs as a person does, and sees more than a person sees. fainux-agent.exe gives it the screen as structure (windows, drawn text, accessibility trees), input aimed at elements, waits for when the machine is done, and what changed after each step; as MCP for an agent in the machine, over HTTPS for one elsewhere, or from the command line.
 ---
 
-An AI agent that uses a computer usually gets pixels and a mouse: it reads screenshots, guesses where to click and sleeps for a while in case the program is still busy. fainux gives it the machine from inside as well. A second serial line, the **agent port**, tells it what is on the screen as text (each window, the text programs drew and the accessibility trees screen readers see), takes its clicks and keys as `SendInput` would, says when the machine is idle and what happened (a program started or crashed, a window or a message box came up), and lets it look into a running program without rebuilding or rebooting anything.
+An AI agent that uses a computer usually gets pixels and a mouse: it reads screenshots, guesses where to click and sleeps for a while in case the program is still busy. fainux is made to be used by one. The agent is installed in fainux itself, beside the programs it uses, and the system tells it what is on the screen as text (each window, the text programs drew and the accessibility trees screen readers see), takes its clicks and keys as `SendInput` would, says when the machine is done and what happened (a window or a message box came up, a program started or crashed), and lets it look into a running program.
 
-Programs are not changed for any of it: what the agent reads is what Windows programs give Windows itself.
+`fainux-agent.exe`, in System32, is the agent's way to all of it: an MCP server for an agent that runs in the machine, the same over HTTPS for an agent elsewhere that drives this machine remotely, and every tool as a command line. Programs are not changed for any of it: what the agent reads is what Windows programs give Windows itself.
+
+## Three ways in
+
+| Where the agent runs | How it connects | What it may do |
+| --- | --- | --- |
+| **In the machine** | `fainux-agent mcp`, MCP on stdin and stdout, or `fainux-agent <tool>` | What the process that runs it may, as Windows gives it: started from the desktop, it sees the screen and drives the user's programs but not elevated ones (the UAC prompt among them); run as administrator, it also debugs |
+| **Elsewhere, remotely** | `fainux-agent serve`, MCP over HTTPS (TLS 1.3), with a token | The same tools as the process running `serve` has; a bar on the screen says the machine can be driven from elsewhere, and from where it is |
+| **On the host, developing fainux** | `tools/agent.py` over COM2, QEMU's second serial line | Everything, the debugging requests included, and it answers while the machine's programs are hung; it also boots, snapshots and restores machines |
+
+All three speak to the same **agent port** in the kernel: a request is a line, `<token> <op> [arguments]`, the answer `<token> <JSON>`, and what happens unasked comes as `! <JSON>`. Inside the machine the kernel serves it as the named pipe `\\.\pipe\fainux-agent`, and each connection carries the rights of the process that opened it.
 
 ## How it fits together
 
@@ -13,63 +23,133 @@ Programs are not changed for any of it: what the agent reads is what Windows pro
 
 | Piece | Where | What it does |
 | --- | --- | --- |
-| The agent port | `kernel/src/agent.rs` | COM2: a request is a line, `<token> <op> [arguments]`, the answer `<token> <JSON>`; what happens unasked comes as `! <JSON>` |
+| `fainux-agent.exe` | `dlls/agent`, in System32 | The agent's tools over the pipe: MCP on stdio (`mcp`) or over HTTPS (`serve`), or one tool a command line; screenshots as PNG, with numbered marks if asked |
+| The agent port | `kernel/src/agent.rs` | The pipe `\\.\pipe\fainux-agent` for programs in the machine and COM2 for the host, each connection with its rights; processes, input, screen, idle, events, tracing |
 | user32's side | `dlls/user32/src/agent.rs` | What only a process knows: its window tree, the text it drew, its accessibility tree, actions on its elements |
-| `tools/shots.py` | WSL, beside QEMU | Holds the port, serves it on a socket to any number of clients, keeps the events, takes screenshots and snapshots |
-| `tools/agent.py` | WSL | The client: one request per command, or every request as an MCP tool (`agent.py mcp`) |
+| `tools/agent.py`, `tools/shots.py` | WSL, beside QEMU | The host's client: holds COM2, serves it to any number of clients, boots and snapshots machines |
 
-For Claude Code, from the repository:
+## Set it up
+
+### An agent in the machine
+
+Give an MCP client `fainux-agent mcp` as a server's command; it speaks MCP on stdin and stdout, and each tool below is one of its tools:
+
+```json
+{ "mcpServers": { "fainux": { "command": "fainux-agent", "args": ["mcp"] } } }
+```
+
+Each tool is also a command line, its arguments in order, for scripts and for trying it by hand:
+
+```bat
+fainux-agent observe
+fainux-agent act e12 click
+fainux-agent act e7 type hello world
+fainux-agent screenshot - C:\shot.png
+```
+
+Its own windows, its MCP client's and their terminal's are not listed in what it observes, so the agent sees the programs it works on, not itself.
+
+### An agent elsewhere
+
+`fainux-agent serve` lets an agent on another computer drive the machine: the same tools as MCP's Streamable HTTP on `https://<machine>:8765/mcp`. Nothing listens until it is started, and it stops with Ctrl+C. It prints what a client needs:
+
+```text
+fainux-agent serves MCP over HTTPS (TLS 1.3) on port 8765: agents elsewhere can drive this machine while it runs.
+  URL:    https://fainux:8765/mcp   (the certificate's names: localhost, 127.0.0.1, fainux)
+  Token:  59eb4754…0586   (Authorization: Bearer <token>; kept in C:\Users\user\AppData\Local\fainux-agent\token, --new-token makes another)
+  CA:     C:\Users\user\AppData\Local\fainux-agent\ca.pem   SHA-256 AF:B9:4B:15:…:2D:5C
+```
+
+On the other computer, Claude Code adds it with the token, and trusts the machine's certificate authority through `NODE_EXTRA_CA_CERTS` when it runs:
+
+```bash
+claude mcp add --transport http fainux https://<machine>:8765/mcp --header "Authorization: Bearer <token>"
+NODE_EXTRA_CA_CERTS=/path/to/ca.pem claude
+```
+
+- **TLS 1.3 only**, with a certificate authority the machine makes for itself on its first `serve`. Copy `ca.pem` to the client and compare its fingerprint with the one printed. Each start issues a server certificate for `localhost`, the computer's name, the names given with `--name`, and the address each client reaches it at.
+- **A token** on every request (`Authorization: Bearer`). It is kept for the next start; `--new-token` makes another.
+- **Not from web pages**: a request with an `Origin` header is refused, so a page open in the machine's browser cannot drive it through `localhost`.
+- **Said on the screen**: while it runs, a bar at the top of the screen says that the machine can be driven from elsewhere, and, while an agent drives it, from which address and its last tool. The pointer goes through the bar, and `observe` does not count it as covering anything.
+
+In QEMU, `FAINUX_HOSTFWD="tcp:127.0.0.1:28765-:8765"` forwards a port of the host to it.
+
+### From the host, while developing fainux
+
+fainux's own tests and the debugging of programs that do not run yet use the host's side, in WSL. For Claude Code, from the repository:
 
 ```bash
 claude mcp add fainux -- wsl -e python3 tools/agent.py mcp
 ```
 
-Any MCP client works the same way: the server speaks MCP on stdin and stdout, and each request below is one tool.
+```bash
+python3 tools/agent.py boot tests/bin/msgbox.exe   # in WSL: a machine in the background
+python3 tools/agent.py observe                     # what is on the screen, as elements
+python3 tools/agent.py act e3 click
+python3 tools/agent.py type "Hello, fainux"
+python3 tools/agent.py screenshot - out/now.png
+python3 tools/agent.py shutdown
+```
+
+`boot` takes the environment's `FAINUX_*` settings (`FAINUX_SCREENREADER=0` boots as a person's machine does), later requests go to the machine this checkout booted last, and `python3 tools/agent.py` with no arguments lists every request. [Get started](/docs/getting-started) has what the demo needs.
+
+## The loop: observe, act, settle
+
+Most of an agent's work is three tools, the same in `fainux-agent.exe` and `tools/agent.py`:
+
+- **`observe`** gives what is on the screen as elements in one call: every window's controls with their roles, names, values and states, the text programs drew, the menus open, and the accessibility trees of programs that draw their own controls. Each element gets a ref (`e12`) that stays its name in later calls. Elements covered by other windows are left out. With `screenshot=true` it adds a PNG with each element outlined and numbered.
+- **`act e12`** acts on an element: click, double or right click, type, set a value, press keys, or invoke, toggle, expand and select through its accessibility actions. It first checks that the click would reach it (not disabled, not covered, no modal dialog over its window), then waits until the machine has settled and answers with what changed: windows opened and closed, the focus, elements added, gone and changed, programs started, message boxes.
+- **`settle`** waits until nothing on the screen changes, no input waits and the programs rest, and says what kept the machine busy if it does not.
+
+```text
+screen 1280x800, foreground uiatest.exe (pid 288), focus e15
+surface 3: uiatest.exe (pid 288) "UIA test" [active]
+  e15 window "UIA test"  80,80 320x300 [focused]
+    e27 button "OK"  101,132 120x32 {invoke}
+    e28 checkbox "Remember me"  101,176 160x24 {toggle}
+    e29 edit "User name" = "alice"  101,212 240x28 {setvalue}
+    e30 list "Colors"  101,252 240x90
+      e31 item "Red"  105,256 232x26 {select}
+surface 2: explorer.exe (pid 280) ""
+  e2 window "" (Shell_TrayWnd)  0,752 1280x48
+    e6 text "Start"  584,764 24x24
+```
+
+*(`observe`'s outline: `ref type "name" = value  x,y wxh [states] {actions}`, under the top-level window it is on, topmost first.)*
 
 ## See: the screen as structure
 
-An agent needs to know what is on the screen, not only what it looks like. Four views, from the cheapest to the deepest:
+Below `observe` are the views it is made of, each a tool of its own:
 
-- **`windows`**: every top-level surface with its process, and its windows indented under it, each named `<pid>:<hwnd>` (handles are each process's own) with its class, text, place, size and styles; the popup menus that are open, each item with its shortcut, place and state; and the text drawn on each window under it. A password edit's text is stars.
-- **`texts`**: the text programs drew, top to bottom, with the window it lies on and its rectangle. Many programs draw their controls themselves into one window (list and tree items, a dialog's labels drawn with `DrawText`, the Ribbon, duilib), so their window text says little. gdi32 keeps every run of text drawn with GDI and GDI+, follows it through blits from memory bitmaps (double buffering) and forgets it when something is drawn over it. Qt 5 puts its text together from a glyph cache GDI never sees, so ntdll catches `QPainter::drawText` and `QTextLayout::draw` in the program's imports instead: DingTalk's sign-in window reads like any other, the number typed into its phone field and its password as ●●●●●● included. Icon-font glyphs are named: `[Back]`, `[Search]`.
-- **`uia`**: a window's accessibility tree, as a screen reader gets it: UI Automation (Chromium, Electron, Qt, WPF, WinUI, WinForms) or else Active Accessibility (`IAccessible`). One element a line, with its path, control type, name, value, rectangle, states and the actions it supports. Chromium 159's browser window gives about 250 elements in under a second, and a web page's form joins the tree with its headings, labelled edits, check boxes, buttons and links.
+- **`windows`**: every top-level surface with its process, and its windows indented under it, each named `<pid>:<hwnd>` with its class, text, place, size and styles; the popup menus that are open, each item with its shortcut, place and state; and the text drawn on each window. A password edit's text is stars.
+- **`texts`**: the text programs drew, top to bottom, with the window it lies on and its rectangle. Many programs draw their controls themselves into one window (list and tree items, a dialog's labels drawn with `DrawText`, the Ribbon, duilib), so their window text says little. gdi32 keeps every run of text drawn with GDI and GDI+, follows it through blits from memory bitmaps (double buffering) and forgets it when something is drawn over it. Qt 5 puts its text together from a glyph cache GDI never sees, so ntdll catches `QPainter::drawText` and `QTextLayout::draw` in the program's imports instead: DingTalk's sign-in window reads like any other. Icon-font glyphs are named: `[Back]`, `[Search]`.
+- **`uia`**: a window's accessibility tree, as a screen reader gets it: UI Automation (Chromium, Electron, Qt, WPF, WinUI, WinForms), else Active Accessibility (`IAccessible`), else, for GTK 3 programs such as GIMP, the ATK tree GTK keeps in the process. Chromium 159's browser window gives about 250 elements in under a second, and a web page's form joins the tree with its headings, labelled edits, check boxes, buttons and links.
 - **`screenshot`**: a PNG of the screen or of one window, when pixels are what is needed.
-
-```text
-$ python3 tools/agent.py uia 812:0x20044
-0       Pane "Sign up - Chromium"  0,0 1280x760
-0.2.1   Edit "Address and search bar" = fainux.test/form  94,46 900x28 [focused] {setvalue}
-0.4.0.3 Edit "Your name"  120,212 320x30 {setvalue}
-0.4.0.4 CheckBox "Subscribe"  120,256 18x18 {toggle}
-0.4.0.5 Button "Send"  120,296 80x32 {invoke}
-```
-
-*(The shape of `uia`'s outline: `path Type "name" = value  x,y wxh [states] {actions}`.)*
 
 ### A screen reader, said to run
 
 Some programs keep the best of their trees for screen readers. VS Code gave its editor to an agent as an empty edit named "The editor is not accessible at this time", and its terminal as a hint to turn on screen reader mode, so the code and the terminal's output could be read only off screenshots. Chromium looks for screen readers by the DLLs they load into its process, which an agent does not do.
 
-So the machine can say a screen reader runs (`flag screenreader 1`, on in every machine `agent.py boot` starts). `SystemParametersInfo(SPI_GETSCREENREADER)` is then true, and a Chromium browser (Chrome, Electron, CEF) started then gets `--force-renderer-accessibility`, so it builds its whole tree from the start. VS Code turns on its own screen reader mode: the editor's edit holds the file's text, and the terminal is a list of its lines.
+So the machine can say a screen reader runs: `flag screenreader 1` while it runs (from the host, or an agent run as administrator), or `screenreader.txt` on the boot volume from the start, as in every machine `agent.py boot` starts. `SystemParametersInfo(SPI_GETSCREENREADER)` is then true, and a Chromium browser (Chrome, Electron, CEF) started then gets `--force-renderer-accessibility`, so it builds its whole tree from the start. VS Code turns on its own screen reader mode: the editor's edit holds the file's text, and the terminal is a list of its lines.
 
 ## Act: input aimed where it should go
 
 - **`click`**, double and right clicks, at screen coordinates or at a point in a window's client area; with Ctrl or Shift held, to pick several items of a list.
-- **`type`** any text, Chinese too: each UTF-16 unit goes in as `KEYEVENTF_UNICODE` (`VK_PACKET`) to whatever has the keyboard, past the input method. **`key`** presses keys and combinations: `enter`, `ctrl+s`, `alt+f4`.
-- **`uia_do`** acts on an element of the accessibility tree by its path, without coordinates: `invoke`, `toggle`, `expand`, `collapse`, `select`, `focus`, `setvalue`, or `IAccessible`'s default action. A web page's form was filled in Chinese with `setvalue`, its box ticked with `toggle` and its button pressed with `invoke`.
+- **`type`** any text, Chinese too: each UTF-16 unit goes in as `KEYEVENTF_UNICODE` (`VK_PACKET`) to whatever has the keyboard, past the input method, and reaches X programs (Firefox, GTK, Qt) as well. **`key`** presses keys and combinations: `enter`, `ctrl+s`, `alt+f4`.
+- **`uia_do`** acts on an element of the accessibility tree by its path, without coordinates: `invoke`, `toggle`, `expand`, `collapse`, `select`, `focus`, `setvalue`, or `IAccessible`'s default action.
 - **`exec`** starts a program by its command line, **`kill`** ends one, and **`ask`** sends a process's user32 a raw request (`gettext`, `settext`, a message sent or posted to a window).
 
 Events come 8 ms apart, as a keyboard's do, and each process's key events are queued in the order they were taken, so a program that takes input on several threads (Chromium, Qt) sees them as from a real keyboard.
 
 ## Wait: no guessed sleeps
 
-- **`wait_idle`** returns when the programs use almost no CPU and the windows have stayed as they are for a moment.
+- **`settle`** and **`wait_idle`** return when the programs rest and the screen holds still.
 - **`wait_window`** returns when a window whose title, class or text holds some text is on the screen.
 - **`events`** says what happened since the last call: programs started and ended (with exit codes and why), windows shown, hidden and retitled, message boxes with their text and buttons, and functions a program called that fainux lacks.
 
 ## Look inside: debugging while it runs
 
-When a program shows nothing or stops, an agent can find out why on the running machine, with nothing rebuilt or rebooted:
+When a program shows nothing or stops, an agent can find out why on the running machine, with nothing rebuilt or rebooted. In the machine these need an agent run as administrator; the host's COM2 always has them.
 
 | Request | What it gives |
 | --- | --- |
@@ -87,11 +167,11 @@ apitrace dingtalk.exe advapi32!Reg* from=mainframe.dll
 
 ## Save and come back: snapshots
 
-A machine booted with `FAINUX_VM=<folder>` is saved whole (`snapshot save <name>`: its memory, devices and disks, in under half a second) and started again from there any number of times (`agent.py restore <folder> <name>`). A program signed in once, a QR code scanned by a person, stays signed in in every machine restored from it; the programs make their network connections again.
+From the host, a machine booted with `FAINUX_VM=<folder>` is saved whole (`snapshot save <name>`: its memory, devices and disks, in under half a second) and started again from there any number of times (`agent.py restore <folder> <name>`). A program signed in once, a QR code scanned by a person, stays signed in in every machine restored from it; the programs make their network connections again.
 
 ## Tasks done through it, from start to finish
 
-Each of these was done by `tools/agent.py` alone, with the programs as they ship:
+Each of these was done by an agent's tools alone, with the programs as they ship:
 
 | Program | The task |
 | --- | --- |
@@ -99,27 +179,15 @@ Each of these was done by `tools/agent.py` alone, with the programs as they ship
 | 7-Zip 26.07 | Its installer; three files picked with Ctrl+click, an archive with a Chinese name and a password, opened again from the address bar, tested, extracted, and 7-Zip's own SHA-256 of the files the same as the originals' |
 | WinMerge 2.16 | Its installer's every page; two files compared, differences merged both ways and saved; two folders compared and a file copied across |
 | Audacity 3.7 | Its installer and first-run dialogs; a tone generated and faded out, a label typed in Chinese, exported as WAV, the project saved and opened again |
+| GIMP 3.2 | Its installer; an image opened, inverted, blurred and exported as a JPEG with a Chinese name; its buttons, menus, spin scales and file chooser read through ATK |
 | Chromium 159 | The address bar set and New Tab pressed through UI Automation; a web page's form read and filled in |
 | Visual Studio Code | The editor's text and the integrated terminal's lines read from the accessibility tree |
 | DingTalk 9.0 (CEF and Qt 5) | Its sign-in window read and the phone number typed into it; traced, broken into and its 137 threads' stacks read while it ran |
 
-Driving these is how much of fainux is tested: what an agent cannot do with a program shows what is still missing, and the port's tracing finds why.
+And `fainux-agent.exe` itself, in the machine with UAC on: its `observe` was the host's line for line; it clicked and typed through `act` and was told what changed; started from the desktop, it was refused the elevated programs' windows and the debugging requests. Through `serve`, an agent on the host reached it over HTTPS with the machine's CA and the token, observed, took screenshots and clicked a button; requests without the token, from a web page, from a client that did not trust the CA and over TLS 1.2 were refused, and the bar said it all along.
 
-## Try it
-
-```bash
-python3 tools/agent.py boot tests/bin/msgbox.exe   # in WSL: a machine in the background
-python3 tools/agent.py windows                     # what is on the screen
-python3 tools/agent.py click 120 80 1234:0x10020   # a point in a window
-python3 tools/agent.py type "Hello, fainux"
-python3 tools/agent.py key enter
-python3 tools/agent.py wait_idle
-python3 tools/agent.py screenshot - out/now.png
-python3 tools/agent.py shutdown
-```
-
-`boot` takes the environment's `FAINUX_*` settings (`FAINUX_SCREENREADER=0` boots as a person's machine does), later requests go to the machine this checkout booted last, and `python3 tools/agent.py` with no arguments lists every request. [Get started](/docs/getting-started) has what the demo needs; fainux's [implementation notes](https://github.com/fainux/fainux/blob/master/docs/implementation.md#driving-it-from-outside-the-agent-port-for-ai-agents) tell how each part works.
+Driving these is how much of fainux is tested: what an agent cannot do with a program shows what is still missing, and the port's tracing finds why. fainux's [implementation notes](https://github.com/fainux/fainux/blob/master/docs/implementation.md#driving-it-from-outside-the-agent-port-for-ai-agents) tell how each part works.
 
 <Callout>
-  The agent port is for machines you run: QEMU's second serial line, a socket in WSL, nothing on the network. An agent sees and does what the user signed in on the machine sees and does.
+  An agent sees and does what the account that runs it may. The agent port itself is not on the network: the pipe is the machine's own and COM2 is QEMU's. Only `fainux-agent serve` listens, while it runs, with TLS 1.3, a token and the bar on the screen.
 </Callout>

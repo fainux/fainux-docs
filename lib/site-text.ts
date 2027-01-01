@@ -54,26 +54,26 @@ export const site = {
   ] as { icon: string; title: string; line: string; chips: string[] }[],
   agentsTitle: 'Built for AI agents',
   agentsBody:
-    'Computer use from inside the machine: an agent gets the screen as structure, not only pixels, aims its input at windows, knows when the machine is done, and looks into a running program, over MCP or from the command line.',
+    'Computer use from inside the machine: an agent installed in fainux, or one elsewhere over HTTPS, gets the screen as structure, not only pixels, acts on elements and is told what changed, knows when the machine is done, and looks into a running program. fainux-agent.exe serves it all as MCP or from the command line.',
   agentsMore: 'AI agents and computer use',
   agents: [
     {
       icon: 'eye',
       title: 'See',
       line: 'Every window with its class and text, the text programs drew (Qt 5’s too), and the accessibility trees screen readers get from Chromium, VS Code, WPF and WinUI.',
-      chips: ['windows', 'texts', 'uia', 'screenshot'],
+      chips: ['observe', 'windows', 'texts', 'uia', 'screenshot'],
     },
     {
       icon: 'pointer',
       title: 'Act',
       line: 'Clicks in a window’s own coordinates, keys and text in any language past the input method, and actions on accessibility elements by path: invoke, toggle, setvalue.',
-      chips: ['click', 'type', 'key', 'uia_do', 'exec'],
+      chips: ['act', 'click', 'type', 'key', 'uia_do'],
     },
     {
       icon: 'clock',
       title: 'Wait',
       line: 'No guessed sleeps: idle when the programs rest and the screen holds still, a window by its text, and events for programs started, crashed and message boxes shown.',
-      chips: ['wait_idle', 'wait_window', 'events'],
+      chips: ['settle', 'wait_window', 'events'],
     },
     {
       icon: 'wrench',
@@ -83,7 +83,7 @@ export const site = {
     },
   ] as { icon: string; title: string; line: string; chips: string[] }[],
   agentsTasks:
-    'Done end to end by an agent alone: 7-Zip, WinMerge and Audacity from their installers on, Notepad’s Save As in Chinese, a web form in Chromium, VS Code’s editor and terminal, DingTalk’s sign-in.',
+    'Done end to end by an agent alone: 7-Zip, WinMerge, Audacity and GIMP from their installers on, Notepad’s Save As in Chinese, a web form in Chromium, VS Code’s editor and terminal, DingTalk’s sign-in.',
   archTitle: 'How it is built',
   archBody:
     'Windows programs call fainux’s own system DLLs, Linux programs bring their own libraries, and both make system calls into one kernel, Fasbin, which also hosts unmodified Windows drivers.',

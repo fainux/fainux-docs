@@ -1,6 +1,7 @@
-// How fainux helps an AI agent, at a glance: requests go from the agent over MCP to tools/agent.py, down a
-// serial line into the machine's agent port, and on to the kernel or to user32 in each program's process;
-// the screen comes back as structure (windows, drawn text, accessibility trees) and as events.
+// How fainux helps an AI agent, at a glance: an agent installed in the machine speaks MCP to fainux-agent.exe
+// (one elsewhere does over HTTPS), which sends its requests through the agent port's pipe to the kernel or to
+// user32 in each program's process; the screen comes back as structure (windows, drawn text, accessibility
+// trees) and as events.
 
 const mono = 'var(--font-mono)';
 
@@ -8,9 +9,9 @@ type Box = { x: number; y: number; w: number; h: number; title: string; sub: str
 
 // Narrow boxes and wide gaps: the packets go under the boxes and show whole between them.
 const boxes: Box[] = [
-  { x: 12, y: 150, w: 150, h: 116, title: 'AI agent', sub: ['Claude Code, or', 'any MCP client'] },
-  { x: 300, y: 150, w: 156, h: 116, title: 'tools/agent.py', sub: ['MCP server and', 'CLI, in WSL'] },
-  { x: 596, y: 150, w: 128, h: 116, title: 'agent port', sub: ['COM2: lines in,', 'JSON out'], key: true },
+  { x: 12, y: 150, w: 150, h: 116, title: 'AI agent', sub: ['installed in', 'fainux, any', 'MCP client'] },
+  { x: 300, y: 150, w: 156, h: 116, title: 'fainux-agent', sub: ['MCP server and', 'CLI, in System32'], key: true },
+  { x: 596, y: 150, w: 128, h: 116, title: 'agent port', sub: ['the pipe:', 'lines in,', 'JSON out'], key: true },
   {
     x: 748,
     y: 44,
@@ -36,7 +37,13 @@ const boxes: Box[] = [
     title: 'Programs, unmodified',
     sub: ['Chromium, VS Code, Qt,', 'WPF, WinUI, Win32, X11'],
   },
+  { x: 12, y: 306, w: 180, h: 88, title: 'agent elsewhere', sub: ['another computer,', 'with the token'] },
 ];
+
+// The machine's outline: everything but the corner where the agent elsewhere is.
+const machine = 'M4 12 H994 V402 H232 V290 H4 Z';
+// The agent elsewhere's way in: MCP over HTTPS to fainux-agent serve.
+const remote = 'M192 350 H378 V266';
 
 // The lanes: requests along the upper one, answers back along the lower one.
 const toKernel = 'M162 190 H724 C736 190 736 94 748 94';
@@ -113,21 +120,34 @@ export function AgentFlow({ className }: { className?: string }) {
         viewBox="0 0 1000 410"
         className="block w-full min-w-[640px]"
         role="img"
-        aria-label="An AI agent talks MCP to tools/agent.py, which talks to fainux's agent port over a serial line; the port asks the kernel and each program's user32, and the windows, text, accessibility trees and events come back the same way."
+        aria-label="An AI agent installed in fainux talks MCP to fainux-agent.exe, and an agent on another computer does over HTTPS; fainux-agent talks to the kernel's agent port through a named pipe; the port asks the kernel and each program's user32, and the windows, text, accessibility trees and events come back the same way."
       >
         {/* The machine */}
-        <rect
-          x={568}
-          y={12}
-          width={426}
-          height={390}
+        <path d={machine} fill="none" stroke="var(--key-border)" strokeDasharray="5 5" strokeLinejoin="round" />
+        <text x={18} y={34} fontFamily={mono} fontSize={12} fill="var(--color-fd-muted-foreground)">
+          fainux
+        </text>
+
+        {/* The agent elsewhere's way in */}
+        <path d={remote} fill="none" stroke="var(--color-fd-border)" strokeWidth={1.5} />
+        <path
+          d={remote}
           fill="none"
-          stroke="var(--key-border)"
-          strokeDasharray="5 5"
-          rx={6}
+          stroke="var(--color-fd-primary)"
+          strokeOpacity={0.45}
+          strokeWidth={1.5}
+          strokeDasharray="4 6"
+          className="flow"
         />
-        <text x={582} y={34} fontFamily={mono} fontSize={12} fill="var(--color-fd-muted-foreground)">
-          fainux, in QEMU
+        <text
+          x={288}
+          y={342}
+          textAnchor="middle"
+          fontFamily={mono}
+          fontSize={11}
+          fill="var(--color-fd-muted-foreground)"
+        >
+          HTTPS
         </text>
 
         {/* The lanes */}
@@ -158,7 +178,7 @@ export function AgentFlow({ className }: { className?: string }) {
         {/* What the lanes carry */}
         {[
           [231, 168, 'MCP'],
-          [526, 168, 'serial'],
+          [526, 168, 'pipe'],
           [231, 262, 'JSON'],
           [526, 262, 'JSON'],
         ].map(([x, y, t]) => (

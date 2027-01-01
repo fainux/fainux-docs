@@ -90,13 +90,21 @@ The **Console** icon leads to fainux's own `C:\>` prompt, where `help` lists the
 - `bash tools/run.sh tests/bin/hello.exe` boots one program with its output on the serial port.
 - `bash tools/usb.sh unplug` / `plug` pulls the demo's USB stick out and puts it back.
 
-### The agent port, for AI agents and scripts
+### For AI agents
 
-A second serial line, COM2, lets a program outside the machine see and drive fainux: the processes and threads, every window's tree (classes, styles, text, rectangles, focus, z-order), the window under a point, and the kernel's log; it injects the mouse and keys as `SendInput` does, and reports processes starting and exiting, windows showing and changing title, message boxes and missing imports as they happen.
+`fainux-agent.exe`, in the machine's System32, gives an AI agent installed in fainux the screen as elements to act on, clicks and keys, waits for when the machine is done and tells what changed, as an MCP server (`fainux-agent mcp`) or from the command line; `fainux-agent serve` offers the same over HTTPS to an agent on another computer.
+
+```bat
+fainux-agent observe
+fainux-agent act e12 click
+fainux-agent serve
+```
+
+From the host, a second serial line, COM2, does the same for fainux's own tests and debugging:
 
 ```bash
 python3 tools/agent.py boot tests/bin/msgbox.exe   # in WSL
-python3 tools/agent.py windows                     # and click, type, screenshot, wait_idle
+python3 tools/agent.py observe                     # and act, settle, screenshot
 python3 tools/agent.py mcp                         # the same, as an MCP server
 ```
 
