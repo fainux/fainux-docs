@@ -179,6 +179,32 @@
       "doc": "docs/implementation.md#visual-studio-code-unmodified"
     },
     {
+      "id": "eclipse",
+      "name": "Eclipse IDE for Java Developers",
+      "version": "2026-12",
+      "platforms": ["win64"],
+      "category": "Development",
+      "icon": "eclipse.svg",
+      "aliases": "java swt jdt ide",
+      "summary": "Java projects made, run and debugged",
+      "source": "Official zip, with its own Java 25 runtime",
+      "works": "Its launcher and workbench on SWT; a Java project and a class made through their wizards, code typed with content assist, built, run (its output in the Console) and debugged (a breakpoint, stepping, variables over JDWP on a local socket); the Welcome page, the help and the notifications in Edge WebView2; all driven through the agent port.",
+      "doc": "docs/implementation.md#the-eclipse-ide-2026-12-unmodified-driven-through-the-agent-port"
+    },
+    {
+      "id": "winmerge",
+      "name": "WinMerge",
+      "version": "2.16.60",
+      "platforms": ["win64"],
+      "category": "Development",
+      "icon": "winmerge.png",
+      "aliases": "diff compare merge",
+      "summary": "Files and folders compared and merged",
+      "source": "Official installer",
+      "works": "Its Inno Setup installer through every page; two files in Chinese compared, the differences walked and merged both ways, both saved; two folders compared, a file's differences opened from the list and a file copied across; all driven through the agent port.",
+      "doc": "docs/implementation.md#driving-it-from-outside-the-agent-port-for-ai-agents"
+    },
+    {
       "id": "git",
       "name": "Git for Windows",
       "version": "2.47",
@@ -203,6 +229,32 @@
       "source": "rustup",
       "works": "Compiles and links programs, build scripts and proc macros included; builds fainux's own kernel.efi, ntdll and kernel32 from source, and the kernel built so boots.",
       "doc": "README.md#windows-programs"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "version": "1.27",
+      "platforms": ["win64"],
+      "category": "Development",
+      "icon": "go.svg",
+      "aliases": "golang go build",
+      "summary": "Go servers serve; go build with modules",
+      "source": "Official MSI",
+      "works": "Go programs built for Windows serve on the network (casdog: beego with SQLite, signing a user in): IOCP polling, overlapped sockets, timers, 20,000 goroutines, threads, console events; go build with modules fetched over HTTPS, certificate chains checked through crypt32.",
+      "doc": "docs/implementation.md#go-servers-built-for-windows-and-building-caswaf-on-the-machine"
+    },
+    {
+      "id": "nodejs-yarn",
+      "name": "Node.js and Yarn",
+      "version": "24",
+      "platforms": ["win64"],
+      "category": "Development",
+      "icon": "nodejs.svg",
+      "aliases": "node npm yarn javascript react",
+      "summary": "yarn install and yarn build of a web front end",
+      "source": "Official MSI packages",
+      "works": "Installed from their MSI packages; Node.js from the Start menu opens its REPL; with Git and Go, CasWAF's deployment runs from cmd.exe: git clone, go build, yarn install and yarn build (Yarn 1.22), about as fast as on Windows on the same computer.",
+      "doc": "docs/implementation.md#go-servers-built-for-windows-and-building-caswaf-on-the-machine"
     },
     {
       "id": "python",
@@ -307,6 +359,19 @@
       "source": "Official zip",
       "works": "The whole interface on OpenGL 4.6 through Mesa's llvmpipe; Cycles path-traces in the viewport on every processor.",
       "doc": "docs/implementation.md#blender-53-unmodified-with-cycles-rendering-in-the-viewport"
+    },
+    {
+      "id": "gimp",
+      "name": "GIMP",
+      "version": "3.2.8",
+      "platforms": ["win64"],
+      "category": "Graphics & 3D",
+      "icon": "gimp.svg",
+      "aliases": "image editor photo gtk",
+      "summary": "Open, filter and export images",
+      "source": "Official installer",
+      "works": "Its Inno Setup installer; its 156 plug-ins (C, Python 3, Script-Fu) start; an image opened, inverted, blurred in the Gaussian Blur dialog with its preview on the canvas and exported as a JPEG with a Chinese name through the plug-in's options dialog; all driven through the agent port.",
+      "doc": "docs/implementation.md#gimp-32-unmodified-driven-through-the-agent-port"
     },
     {
       "id": "godot",
@@ -505,6 +570,19 @@
       "doc": "docs/implementation.md#an-inno-setup-installer-and-winscp-unmodified"
     },
     {
+      "id": "openssh-server",
+      "name": "OpenSSH for Windows (server)",
+      "version": "10.4",
+      "platforms": ["win64"],
+      "category": "Network",
+      "icon": "console.png",
+      "aliases": "sshd ssh scp sftp server",
+      "summary": "The sshd service: logons, a shell, scp, sftp",
+      "source": "Official MSI",
+      "works": "Its MSI installs the sshd service (its firewall rule, event manifest and service privileges through WiX's custom actions), which starts and serves the network: host keys generated, password and public-key logons of local users, a shell with a terminal, commands, scp and sftp.",
+      "doc": "docs/implementation.md#windows-installer-nodejs-go-and-putty-from-their-msi-packages"
+    },
+    {
       "id": "curl-windows",
       "name": "curl (Windows 11)",
       "version": "",
@@ -609,6 +687,19 @@
       "doc": "docs/implementation.md#tar-from-windows-11-unmodified"
     },
     {
+      "id": "7zip",
+      "name": "7-Zip",
+      "version": "26.07",
+      "platforms": ["win64"],
+      "category": "System tools",
+      "icon": "7zip.png",
+      "aliases": "7z archive zip compression",
+      "summary": "Encrypted archives made, tested, extracted",
+      "source": "Official installer",
+      "works": "Its installer, then 7-Zip File Manager: three files picked with Ctrl+click and added to an archive with a Chinese name, a password and encrypted names; the archive opened from the address bar, tested and extracted to a Chinese folder, its SHA-256 checksums the same as the originals'; all driven through the agent port.",
+      "doc": "docs/implementation.md#driving-it-from-outside-the-agent-port-for-ai-agents"
+    },
+    {
       "id": "winver",
       "name": "winver",
       "version": "",
@@ -620,6 +711,33 @@
       "source": "Windows 11",
       "works": "Through shell32's ShellAboutW, with fainux's banner.",
       "doc": "docs/implementation.md#winver-and-the-about-box"
+    },
+    {
+      "id": "windows-cmd-tools",
+      "name": "Windows' command-line tools (Windows 11)",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "System tools",
+      "icon": "console.png",
+      "aliases": "where whoami hostname more tree sort find findstr fc comp attrib xcopy robocopy forfiles setx choice timeout clip cacls icacls takeown expand subst fsutil chcp reg waitfor",
+      "summary": "where, whoami, xcopy, robocopy, icacls, fsutil...",
+      "source": "Windows 11",
+      "works": "where, whoami, hostname, more, tree, sort, find, findstr, fc, comp, attrib, xcopy, robocopy, forfiles, setx, choice, timeout, clip, cacls, icacls, takeown, expand, subst, fsutil, chcp, reg and waitfor print what they print on Windows for the usual commands (where /r, whoami /all, xcopy /s, robocopy, subst X: C:\\t, fsutil fsinfo volumeinfo...).",
+      "limits": "reg save (the hive file format); fsutil hardlink on the RAM disk.",
+      "doc": "docs/implementation.md#windows-command-line-tools-unmodified"
+    },
+    {
+      "id": "tasklist-taskkill",
+      "name": "tasklist and taskkill (Windows 11)",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "System tools",
+      "icon": "console.png",
+      "aliases": "process list kill wmi",
+      "summary": "Every column and filter, on a WMI of its own",
+      "source": "Windows 11",
+      "works": "tasklist with /fo table, list or csv, /nh, /v, /svc, /m and every /fi filter; taskkill with /im, /pid, /fi, /t and /f, and without /f by posting WM_CLOSE; the same columns and errors as on Windows. Both ask WMI, which kernel32 answers in process (WQL, Win32_Process, Win32_Service).",
+      "doc": "docs/implementation.md#tasklist-and-taskkill-from-windows-11-unmodified-a-wmi-of-its-own"
     },
     {
       "id": "gnome-system-monitor",
@@ -687,6 +805,19 @@
       "doc": "docs/implementation.md#winui-3-on-the-windows-app-sdks-own-compositor"
     },
     {
+      "id": "webview2",
+      "name": "Microsoft Edge WebView2 Runtime",
+      "version": "159",
+      "platforms": ["win64"],
+      "category": "Runtimes & frameworks",
+      "icon": "webview2.png",
+      "aliases": "edge chromium webview embedded browser",
+      "summary": "Web pages inside Eclipse's window",
+      "source": "Microsoft's runtime",
+      "works": "Eclipse's Welcome page, its help (served by its own Jetty on a local port) and its notifications render inside its window through SWT's Edge browser; the agent reads each page's headings and links, and a click on a link opens that page.",
+      "doc": "docs/implementation.md#the-welcome-page-the-help-and-the-notifications-in-edge-webview2"
+    },
+    {
       "id": "vcruntime",
       "name": "Microsoft Visual C++ runtime (ucrtbase, vcruntime140, msvcp140)",
       "version": "",
@@ -750,6 +881,20 @@
       "source": "Official installers",
       "works": "WinSCP's and Audacity's install, register, run and uninstall.",
       "doc": "docs/implementation.md#an-inno-setup-installer-and-winscp-unmodified"
+    },
+    {
+      "id": "windows-installer",
+      "name": "Windows Installer (MSI) packages",
+      "version": "",
+      "platforms": ["win64", "win32"],
+      "category": "Installers & packages",
+      "icon": "msi.png",
+      "aliases": "msi msiexec wix setup node.js go putty pandoc yarn openssh",
+      "summary": "Wizard, install, rollback, uninstall",
+      "source": "The packages' official MSI files",
+      "works": "Node.js, Go, PuTTY, Pandoc, Yarn and OpenSSH: a double-clicked .msi asks for elevation and opens its WiX wizard (license, folder, features, progress), installs files, shortcuts, registry entries and PATH, runs WiX's custom actions, rolls back when cancelled or failed, and uninstalls from Installed apps; also with /passive. msi.dll and msiexec are fainux's own.",
+      "limits": "No patches (MSP), advertised installs or MSIX.",
+      "doc": "docs/implementation.md#windows-installer-nodejs-go-and-putty-from-their-msi-packages"
     },
     {
       "id": "apt-dpkg",

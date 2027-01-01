@@ -22,6 +22,8 @@ Official builds, copied from Windows, taken from Ubuntu's packages, or downloade
 | **tar** | Creates, lists and extracts `.tar`, `.tgz` and `.zip` with Microsoft's libarchive. |
 | **curl** | HTTP and HTTPS, through fainux's own Schannel in Rust. |
 | **winver** | Through shell32's `ShellAboutW`, with fainux's banner. |
+| **Command-line tools** | where, whoami, hostname, more, tree, sort, find, fc, attrib, xcopy, robocopy, setx, choice, timeout, clip, cacls, icacls, takeown, expand, subst, fsutil, chcp, reg and waitfor print what they print on Windows. |
+| **tasklist** and **taskkill** | Every column, format and filter, and the same errors; they ask WMI, which kernel32 answers in process. |
 | **32-bit tools** | Notepad, cmd, Registry Editor, Character Map and winver from `SysWOW64`, through WoW64. |
 
 ## From Linux
@@ -58,6 +60,8 @@ Linux programs and Windows programs share their files: Windows' drives are `/c`,
 | **Godot 4.8 editor** and its demos | ANGLE on Direct3D 11 with WARP, the editor starting the game as a second process over TCP. |
 | **Notepad++** | Scintilla, tabs, toolbars, rebars, the Find dialog. |
 | **DingTalk 9.0** (32-bit) | Its downloader and installer, then DingTalk itself (CEF and Qt 5): the sign-in window in Chinese, with phone and password or a QR code, and its web views. |
+| **Eclipse IDE 2026-12** (Java) | Its workbench on SWT, used through the agent port alone: a Java project made through its wizards, code typed with content assist, run and debugged over JDWP; the Welcome page and the help in Edge WebView2. |
+| **GIMP 3.2** | Installed and used through the agent port: its 156 plug-ins start; an image opened, inverted, blurred and exported as a JPEG with a Chinese name. |
 
 ## Games and media
 
@@ -77,6 +81,7 @@ Linux programs and Windows programs share their files: Windows' drives are `/c`,
 | **PowerShell 7**, **Windows Forms** and **WPF** on .NET 8 | Microsoft's own CoreCLR, JIT and GC; hardware exceptions delivered to user mode. WPF draws in software, its images through fainux's own WIC. |
 | **Python 3.10**, IDLE and turtle | Tk 8.6, with IDLE's two processes talking over 127.0.0.1. |
 | **WinUI 3** | The Windows App SDK's own compositor, drawing with Direct3D 11 on WARP into fainux's DirectComposition. |
+| **Edge WebView2** | Microsoft's runtime, its browser window inside the window of another process: Eclipse's Welcome page, help and notifications. |
 | **Direct3D 11** | Microsoft's `d3d11.dll`, `dxgi.dll` and WARP, unmodified; the frame read back is the same, to the byte, as on Windows. |
 | **Vulkan** and **DXVK** | The Khronos loader and Mesa's lavapipe: `vulkaninfo` finds Vulkan 1.4. DXVK 3.2.1 runs Direct3D 11 on it, drawing what WARP draws to the byte, about five times as fast. |
 
@@ -86,11 +91,15 @@ Linux programs and Windows programs share their files: Windows' drives are `/c`,
 | --- | --- |
 | **Git for Windows** | `git` from `cmd.exe` (init, commit, branch, merge, clone over HTTPS, hooks, gc), `less` as its pager and `vim` as its editor, and Git Bash's MSYS2 tools: `bash -l`, fork, pipes, coreutils. |
 | **Rust** (rustc 1.97, cargo, rust-lld) | As rustup installs them: they compile and link programs, build scripts and proc macros included, and build fainux's own `kernel.efi`, `ntdll` and `kernel32` from source; the kernel built so boots and runs rustc again. |
+| **Go 1.27**, **Node.js 24** and **Yarn** | Go servers built for Windows serve on the network; CasWAF's deployment runs from `cmd.exe`: `git clone`, `go build` with modules over HTTPS, `yarn install` and `yarn build`. |
 | **Process Explorer** | Loads its own kernel driver, `PROCEXP152.SYS`, and lists processes, DLLs and handles. |
 | **Process Monitor** | Its minifilter driver, `PROCMON26.SYS`, on fainux's filter manager, records file, registry, process and thread activity. |
 | **Wireshark 5.0** and **Npcap 1.89** | Wireshark's installer installs Npcap's NDIS filter driver; live capture on the network card, display filters, saving pcapng. |
 | **PuTTY** and **WinSCP** | SSH and SFTP to a server in WSL. |
+| **OpenSSH for Windows 10.4** (server) | Its MSI installs the sshd service, which serves the network: password and public-key logons, a shell with a terminal, scp and sftp. |
+| **7-Zip 26.07** and **WinMerge 2.16.60** | Installed and used through the agent port: an encrypted archive with a Chinese name made, tested and extracted; files and folders compared and merged. |
 | **NSIS** and **Inno Setup** installers | Notepad++ and WinSCP install, register, create shortcuts and uninstall cleanly. |
+| **Windows Installer** (MSI) | Node.js, Go, PuTTY, Pandoc, Yarn and OpenSSH from their packages: the wizard, custom actions, rollback and uninstall, on a msi.dll and msiexec of fainux's own. |
 
 ## Drivers
 
